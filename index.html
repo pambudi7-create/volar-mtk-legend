@@ -532,6 +532,22 @@
       display: block;
       --poster-color: transparent;
     }
+    .ar-tracking-hint {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+    }
     .table-gesture-hint {
       position: absolute;
       top: 8px;
@@ -1386,10 +1402,10 @@
       <div class="table-gesture-hint">☝️ Geser: Putar 360° &amp; Samping • 🤏 Cubit: Perbesar</div>
       <model-viewer
         id="table-model-viewer"
-        src="./models/m1_kubus.glb?v=3"
+        src="./models/meja/m1_kubus.glb?v=3"
         alt="Model 3D Bangun Ruang VOLAR MTK Legend"
         ar
-        ar-modes="webxr scene-viewer quick-look"
+        ar-modes="scene-viewer webxr quick-look"
         ar-scale="auto"
         ar-placement="floor"
         camera-controls
@@ -1400,9 +1416,9 @@
         environment-image="neutral"
         camera-orbit="35deg 66deg auto"
         min-camera-orbit="auto 0deg auto"
-        max-camera-orbit="auto 95deg auto"
-        scale="0.05 0.05 0.05">
+        max-camera-orbit="auto 95deg auto">
         <button slot="ar-button" style="display:none;"></button>
+        <div id="ar-tracking-hint" class="ar-tracking-hint hidden">📱 Gerakkan HP perlahan ke arah meja agar objek kembali stabil</div>
       </model-viewer>
     </div>
 
@@ -1695,28 +1711,32 @@
         shortName: "Marker 1: Kubus Satuan",
         src: `./models/m1_kubus.glb?v=${MODEL_VERSION}`,
         markerScale: "0.42 0.42 0.42",
-        tableArScale: "0.05 0.05 0.05"
+        // Mode Meja: salinan model ukuran asli (skala 0.05 sudah ditanam di file) agar Scene Viewer tampil sesuai ukuran
+        tableSrc: `./models/meja/m1_kubus.glb?v=${MODEL_VERSION}`
       },
       {
         index: 1,
         shortName: "Marker 2: Balok 3×4×3",
         src: `./models/m2_balok.glb?v=${MODEL_VERSION}`,
         markerScale: "0.34 0.34 0.34",
-        tableArScale: "0.038 0.038 0.038"
+        // Mode Meja: salinan model ukuran asli (skala 0.038 sudah ditanam di file) agar Scene Viewer tampil sesuai ukuran
+        tableSrc: `./models/meja/m2_balok.glb?v=${MODEL_VERSION}`
       },
       {
         index: 2,
         shortName: "Marker 3: Prisma Segitiga",
         src: `./models/m3_prisma3.glb?v=${MODEL_VERSION}`,
         markerScale: "0.32 0.32 0.32",
-        tableArScale: "0.035 0.035 0.035"
+        // Mode Meja: salinan model ukuran asli (skala 0.035 sudah ditanam di file) agar Scene Viewer tampil sesuai ukuran
+        tableSrc: `./models/meja/m3_prisma3.glb?v=${MODEL_VERSION}`
       },
       {
         index: 3,
         shortName: "Marker 4: Prisma Segilima",
         src: `./models/m4_prisma5.glb?v=${MODEL_VERSION}`,
         markerScale: "0.32 0.32 0.32",
-        tableArScale: "0.036 0.036 0.036"
+        // Mode Meja: salinan model ukuran asli (skala 0.036 sudah ditanam di file) agar Scene Viewer tampil sesuai ukuran
+        tableSrc: `./models/meja/m4_prisma5.glb?v=${MODEL_VERSION}`
       }
     ];
 
@@ -1893,12 +1913,23 @@
       document.getElementById("table-info-desc").textContent = scaf.pertanyaan;
 
       if (viewer) {
-        viewer.setAttribute("scale", model.tableArScale);
-        viewer.setAttribute("src", model.src);
+        viewer.setAttribute("src", model.tableSrc);
         viewer.cameraOrbit = "35deg 66deg auto";
       }
     }
 
+    // Indikator tracking (mode WebXR cadangan): beri tahu siswa saat ARCore kehilangan pelacakan meja
+    document.addEventListener("DOMContentLoaded", () => {
+      const viewer = document.getElementById("table-model-viewer");
+      const hint = document.getElementById("ar-tracking-hint");
+      if (!viewer || !hint) return;
+      viewer.addEventListener("ar-tracking", (e) => {
+        hint.classList.toggle("hidden", e.detail.status !== "not-tracking");
+      });
+      viewer.addEventListener("ar-status", (e) => {
+        if (e.detail.status !== "session-started" && e.detail.status !== "object-placed") hint.classList.add("hidden");
+      });
+    });
     function putarUlangAnimasiMeja() {
       const viewer = document.getElementById("table-model-viewer");
       if (!viewer) return;
