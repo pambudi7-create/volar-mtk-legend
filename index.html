@@ -392,6 +392,7 @@
     /* WEBAR FULLSCREEN OVERLAY (ANTI-SQUASH & SCAFFOLDING HUD)              */
     /* ===================================================================== */
     #screen-ar {
+      touch-action: none;
       position: fixed;
       inset: 0;
       z-index: 200;
@@ -427,6 +428,10 @@
       border: 1.5px solid rgba(255, 255, 255, 0.2); color: #f8fafc;
       padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; pointer-events: auto;
     }
+    .ar-reset-btn { color: #fde68a; }
+    .ar-icon-btn { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+    /* Cadangan: tombol Enter VR/AR bawaan A-Frame tidak boleh tampil di scan marker */
+    #screen-ar .a-enter-vr, #screen-ar .a-enter-ar { display: none !important; }
     .ar-hud-bottom {
       position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 260;
       background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
@@ -1008,6 +1013,16 @@
         Kedua pengembang merupakan alumni Magister Pendidikan Matematika Universitas Negeri Yogyakarta (UNY) dan alumni Program Pendidikan Profesi Guru (PPG) Universitas Sanata Dharma (USD).
       </p>
 
+      <div style="font-size:11.5px; font-weight:900; color:var(--gold-text); letter-spacing:0.6px; margin-bottom:6px;">PANDUAN CETAK &amp; SCAN MARKER</div>
+      <ul style="font-size:12.5px; line-height:1.55; color:var(--muted); margin:0 0 12px 0; padding-left:18px;">
+        <li>Cetak marker minimal <b>10 cm</b> di kertas <b>doff</b> (tidak mengkilap).</li>
+        <li>Letakkan LKPD <b>rata di meja</b>, jangan dilipat atau melengkung.</li>
+        <li>Gunakan <b>ruangan yang terang</b> dan hindari bayangan HP menutupi marker.</li>
+        <li>Saat scan, <b>posisikan marker di tengah layar</b> agar objek pas menempel di atas marker.</li>
+        <li><b>Jangan scan dari layar</b> laptop/HP lain: pantulan dan kedipan layar membuat objek goyang.</li>
+        <li>Di HP yang mendukung ARCore, buka <b>Taruh di Meja</b> lalu tekan <b>📱 Taruh di Meja</b> agar objek terkunci stabil di meja.</li>
+      </ul>
+
       <div style="font-size:11.5px; font-weight:900; color:var(--gold-text); letter-spacing:0.6px; margin-bottom:6px;">KONTAK</div>
       <div style="font-size:12.5px; color:var(--text); line-height:1.6; margin-bottom:14px;">
         <div>📧 Email: <b>puguh.sri2@guru.smp.belajar.id</b></div>
@@ -1350,13 +1365,16 @@
   <!-- ===================================================================== -->
   <div id="screen-ar" class="hidden">
     <div class="ar-hud-top">
-      <button type="button" class="ar-pill" style="cursor:pointer;" onclick="tutupModeAR()">⬅ Kembali</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ar-pill ar-icon-btn" onclick="tutupModeAR()" title="Kembali" aria-label="Kembali">⬅</button>
+        <button type="button" class="ar-pill ar-icon-btn ar-reset-btn" onclick="resetTransformMarker()" title="Ukuran awal" aria-label="Kembalikan ukuran dan arah awal">⟲</button>
+      </div>
       <div class="ar-pill" id="ar-status-badge" style="color:#93c5fd;">Mencari Marker LKPD...</div>
     </div>
     <div class="ar-hud-bottom">
       <div class="ar-scaf-tag" id="ar-scaf-tag">💡 PANDUAN PENGAMATAN</div>
       <h3 id="ar-info-title">Arahkan Kamera ke Marker 1 – 4 pada LKPD</h3>
-      <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
+      <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang dan posisikan marker di tengah layar. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
       <button type="button" id="btn-open-table-ar" class="btn-table-mode-ar" onclick="bukaModeMejaDariAR()">
         📐 Taruh di Meja (Lihat Samping 360°)
       </button>
@@ -1413,8 +1431,8 @@
         <button type="button" class="btn-table-ctrl" onclick="putarUlangAnimasiMeja()">🔄 Ulang Animasi</button>
         <button type="button" class="btn-table-ctrl" onclick="lihatDariSampingMeja()">👁️ Sudut Samping</button>
       </div>
-      <button type="button" class="btn-arcore-place" onclick="aktifkanARCoreMeja()">
-        📱 Taruh di Meja Nyata (Deteksi Bidang ARCore)
+      <button type="button" class="btn-arcore-place" onclick="bukaTaruhDiMeja()">
+        📱 Taruh di Meja
       </button>
     </div>
   </div>
@@ -1690,33 +1708,43 @@
         index: 0,
         shortName: "Marker 1: Kubus Satuan",
         src: `./models/m1_kubus.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.42 0.42 0.42",
+        markerScale: "0.171 0.171 0.171",
+        arenaMinY: 0.26,
         tableArScale: "0.05 0.05 0.05"
       },
       {
         index: 1,
         shortName: "Marker 2: Balok 3×4×3",
         src: `./models/m2_balok.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.34 0.34 0.34",
+        markerScale: "0.125 0.125 0.125",
+        arenaMinY: 0.29,
         tableArScale: "0.038 0.038 0.038"
       },
       {
         index: 2,
         shortName: "Marker 3: Prisma Segitiga",
         src: `./models/m3_prisma3.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.32 0.32 0.32",
+        markerScale: "0.112 0.112 0.112",
+        arenaMinY: 0.29,
         tableArScale: "0.035 0.035 0.035"
       },
       {
         index: 3,
         shortName: "Marker 4: Prisma Segilima",
         src: `./models/m4_prisma5.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.32 0.32 0.32",
+        markerScale: "0.116 0.116 0.116",
+        arenaMinY: 0.29,
         tableArScale: "0.036 0.036 0.036"
       }
     ];
 
     let activeArModelIndex = 0;
+    // markerScale di bawah: lebar alas arena (diukur selama animasi) M1-M4 = 6,15 / 8,42 / 9,35 / 9,07 satuan model,
+    // sehingga skala ini membuat alas arena ±1,05x lebar marker. arenaMinY = jarak dasar alas di bawah titik asal model,
+    // dipakai untuk mengangkat objek agar dasar alas duduk tepat di bidang marker.
+    // Urutan gambar di targets.mind (marker baru): indeks 0 = M3, 1 = M4, 2 = M2, 3 = M1.
+    // Array ini memetakan model M1..M4 ke indeks target di file .mind tersebut.
+    const MARKER_TARGET_INDEX = [3, 2, 0, 1];
 
     // PERTANYAAN PEMANTIK (SCAFFOLDING) TANPA BOCORAN RUMUS
     const SCAFFOLDING_MARKER = [
@@ -1765,13 +1793,15 @@
       document.getElementById("ar-status-badge").style.color = "#93c5fd";
       document.getElementById("ar-scaf-tag").textContent = "💡 PANDUAN PENGAMATAN";
       document.getElementById("ar-info-title").textContent = "Arahkan Kamera ke Marker 1 – 4 pada LKPD";
-      document.getElementById("ar-info-desc").textContent = "Letakkan LKPD mendatar di tempat terang. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.";
+      document.getElementById("ar-info-desc").textContent = "Letakkan LKPD mendatar di tempat terang dan posisikan marker di tengah layar. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.";
 
       const btnTable = document.getElementById("btn-open-table-ar");
       btnTable.classList.remove("highlight-gold");
       btnTable.textContent = "📐 Taruh di Meja (Lihat Samping 360°)";
 
       const container = document.getElementById("ar-container");
+      markerUserScale = 1;
+      markerYawDeg = 0;
 
       if (!AFRAME.components["smooth-anim"]) {
         AFRAME.registerComponent("smooth-anim", {
@@ -1798,10 +1828,10 @@
       container.innerHTML = `
         <a-scene
           embedded
-          mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 0.01; missTolerance: 5; warmupTolerance: 3;"
+          mindar-image="imageTargetSrc: ./targets.mind?v=4; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 1000; missTolerance: 10; warmupTolerance: 3;"
           color-space="sRGB"
-          renderer="colorManagement: true; physicallyCorrectLights: true; precision: mediump; antialias: true;"
-          vr-mode-ui="enabled: false"
+          renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true;"
+          xr-mode-ui="enabled: false"
           device-orientation-permission-ui="enabled: false">
 
           <a-light type="ambient" color="#ffffff" intensity="0.95"></a-light>
@@ -1811,26 +1841,33 @@
           <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
           <!-- MARKER 1: Kubus Satuan -->
-          <a-entity id="target-0" mindar-image-target="targetIndex: 0">
-            <a-gltf-model src="${AR_MODELS[0].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[0].markerScale}" smooth-anim></a-gltf-model>
+          <a-entity id="target-0" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[0]}">
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="0" src="${AR_MODELS[0].src}" scale="${AR_MODELS[0].markerScale}" position="0 ${AR_MODELS[0].arenaMinY * parseFloat(AR_MODELS[0].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[0].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 2: Balok 3x4x3 -->
-          <a-entity id="target-1" mindar-image-target="targetIndex: 1">
-            <a-gltf-model src="${AR_MODELS[1].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[1].markerScale}" smooth-anim></a-gltf-model>
+          <a-entity id="target-1" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[1]}">
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="1" src="${AR_MODELS[1].src}" scale="${AR_MODELS[1].markerScale}" position="0 ${AR_MODELS[1].arenaMinY * parseFloat(AR_MODELS[1].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[1].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 3: Prisma Segitiga -->
-          <a-entity id="target-2" mindar-image-target="targetIndex: 2">
-            <a-gltf-model src="${AR_MODELS[2].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[2].markerScale}" smooth-anim></a-gltf-model>
+          <a-entity id="target-2" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[2]}">
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="2" src="${AR_MODELS[2].src}" scale="${AR_MODELS[2].markerScale}" position="0 ${AR_MODELS[2].arenaMinY * parseFloat(AR_MODELS[2].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[2].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 4: Prisma Segilima -->
-          <a-entity id="target-3" mindar-image-target="targetIndex: 3">
-            <a-gltf-model src="${AR_MODELS[3].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[3].markerScale}" smooth-anim></a-gltf-model>
+          <a-entity id="target-3" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[3]}">
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="3" src="${AR_MODELS[3].src}" scale="${AR_MODELS[3].markerScale}" position="0 ${AR_MODELS[3].arenaMinY * parseFloat(AR_MODELS[3].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[3].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
         </a-scene>
       `;
+
+      // Pasang tekstur bayangan lewat objek (data URL berisi ";" tidak aman di string atribut)
+      container.querySelectorAll(".bayangan-marker").forEach(el => {
+        // Jari-jari bayangan sedikit lebih lebar dari alas arena tiap model (satuan model)
+        el.setAttribute("radius", [3.5, 4.8, 5.4, 5.2][+el.parentNode.dataset.idx]);
+        el.setAttribute("material", { shader: "flat", src: buatTeksturBayangan(), transparent: true, depthWrite: false });
+      });
 
       // Kunci sinkronisasi proporsi layar & kanvas WebGL segera setelah kamera AR siap (anti-gepeng)
       const sceneEl = container.querySelector("a-scene");
@@ -1842,6 +1879,7 @@
 
       for (let i = 0; i < 4; i++) {
         const el = document.getElementById(`target-${i}`);
+        jagaBentukTetapKaku(el.object3D);
         el.addEventListener("targetFound", () => {
           activeArModelIndex = i;
           document.getElementById("ar-status-badge").textContent = `✔ Marker ${i + 1} Terkunci`;
@@ -1859,6 +1897,87 @@
         });
       }
     }
+
+    // Cegah objek marker "merenggang" atau "miring": sebelum digambar, buang distorsi (shear)
+    // dari matriks pose MindAR dan paksa skala seragam, sehingga bentuk bangun ruang selalu kaku.
+    function jagaBentukTetapKaku(obj) {
+      const T = AFRAME.THREE;
+      const pos = new T.Vector3(), quat = new T.Quaternion(), scl = new T.Vector3();
+      const asli = obj.updateMatrixWorld.bind(obj);
+      obj.updateMatrixWorld = function (force) {
+        if (!this.visible) return asli(force);
+        this.matrix.decompose(pos, quat, scl);
+        const s = Math.cbrt(Math.abs(scl.x * scl.y * scl.z)) || 1;
+        quat.normalize();
+        this.matrix.compose(pos, quat, scl.set(s, s, s));
+        asli(force);
+      };
+    }
+
+    // Cek sekali apakah HP mendukung AR meja stabil (WebXR immersive-ar / ARCore)
+    let dukungARMejaStabil = false;
+    if (navigator.xr && navigator.xr.isSessionSupported) {
+      navigator.xr.isSessionSupported("immersive-ar").then(ok => { dukungARMejaStabil = !!ok; }).catch(() => {});
+    }
+
+    // Kontrol sentuh di scan marker: cubit 2 jari = zoom (0,5–2×), geser 1 jari = putar objek di atas marker
+    let markerUserScale = 1;
+    let markerYawDeg = 0;
+    function terapkanTransformMarker() {
+      document.querySelectorAll("#ar-container .ar-marker-model").forEach(el => {
+        const base = parseFloat(AR_MODELS[+el.dataset.idx].markerScale) * markerUserScale;
+        el.setAttribute("scale", `${base} ${base} ${base}`);
+        // Angkat objek sesuai skala agar dasar alas arena tetap duduk di bidang marker
+        el.setAttribute("position", `0 ${AR_MODELS[+el.dataset.idx].arenaMinY * base} 0`);
+        el.setAttribute("rotation", `0 ${markerYawDeg} 0`);
+      });
+    }
+    // Bayangan lembut (gradasi radial) di bawah alas objek agar objek terasa menapak di marker
+    let teksturBayanganCache = "";
+    function buatTeksturBayangan() {
+      if (teksturBayanganCache) return teksturBayanganCache;
+      const c = document.createElement("canvas");
+      c.width = c.height = 128;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, "rgba(0,0,0,0.55)");
+      grad.addColorStop(0.6, "rgba(0,0,0,0.35)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      teksturBayanganCache = c.toDataURL("image/png");
+      return teksturBayanganCache;
+    }
+    function resetTransformMarker() {
+      markerUserScale = 1;
+      markerYawDeg = 0;
+      terapkanTransformMarker();
+    }
+    (function pasangGestureMarker() {
+      const layar = document.getElementById("screen-ar");
+      let pinchAwal = 0, skalaAwal = 1, geserX = null, yawAwal = 0;
+      const jarak = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      const diAbaikan = e => e.target.closest && e.target.closest("button, .ar-hud-bottom");
+      layar.addEventListener("touchstart", e => {
+        if (diAbaikan(e)) return;
+        if (e.touches.length === 2) { pinchAwal = jarak(e.touches); skalaAwal = markerUserScale; geserX = null; }
+        else if (e.touches.length === 1) { geserX = e.touches[0].clientX; yawAwal = markerYawDeg; }
+      }, { passive: true });
+      layar.addEventListener("touchmove", e => {
+        if (diAbaikan(e)) return;
+        if (e.touches.length === 2 && pinchAwal > 0) {
+          markerUserScale = Math.min(2, Math.max(0.5, skalaAwal * jarak(e.touches) / pinchAwal));
+          terapkanTransformMarker();
+        } else if (e.touches.length === 1 && geserX !== null) {
+          markerYawDeg = yawAwal + (e.touches[0].clientX - geserX) * 0.6;
+          terapkanTransformMarker();
+        }
+      }, { passive: true });
+      layar.addEventListener("touchend", e => {
+        if (e.touches.length < 2) pinchAwal = 0;
+        if (e.touches.length === 0) geserX = null;
+      }, { passive: true });
+    })();
 
     function tutupModeAR() {
       hentikanKameraMindAR();
@@ -1911,16 +2030,25 @@
       viewer.cameraOrbit = "0deg 87deg auto";
     }
 
-    function aktifkanARCoreMeja() {
-      const viewer = document.getElementById("table-model-viewer");
-      if (!viewer) return;
-      if (viewer.canActivateAR && typeof viewer.activateAR === "function") {
-        viewer.activateAR();
-      } else {
-        alert("Perangkat atau browser ini belum mendukung deteksi meja otomatis (ARCore). Kamu tetap bisa memutar 360°, menekan 'Sudut Samping', dan mencubit layar dengan 2 jari untuk memperbesar objek!");
+    // Taruh di Meja: buka AR meja dengan anchor WebXR (meja-stabil.html) untuk model yang sedang dipilih
+    function bukaTaruhDiMeja() {
+      if (!dukungARMejaStabil) {
+        alert("HP Anda tidak mendukung fitur Taruh di Meja. Kamu tetap bisa mengamati objek 3D di layar ini: geser untuk memutar, cubit untuk memperbesar, dan tekan 'Sudut Samping'.");
+        return;
       }
+      location.href = `./meja-stabil.html?m=${activeArModelIndex}`;
     }
 
+    // Kembali dari AR meja (index.html?meja=N): langsung tampilkan tampilan 3D layar untuk model yang sama
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("meja")) return;
+      const idx = Math.min(3, Math.max(0, parseInt(params.get("meja"), 10) || 0));
+      history.replaceState(null, "", location.pathname);
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-table-ar").classList.remove("hidden");
+      pilihModelMeja(idx);
+    });
     function kembaliKeScanLKPD() {
       document.getElementById("screen-table-ar").classList.add("hidden");
       bukaModeAR();
