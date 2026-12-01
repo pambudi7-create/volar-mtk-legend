@@ -600,6 +600,7 @@
       box-shadow: 0 6px 18px rgba(251, 191, 36, 0.45);
     }
     .btn-arcore-place:active { transform: scale(0.98); }
+    .btn-meja-stabil { width: 100%; margin-top: 8px; }
 
     /* ===================================================================== */
     /* LEADERBOARD MINIMIZE / MAXIMIZE DI LAYAR SISWA                        */
@@ -1416,6 +1417,9 @@
       <button type="button" class="btn-arcore-place" onclick="aktifkanARCoreMeja()">
         📱 Taruh di Meja Nyata (Deteksi Bidang ARCore)
       </button>
+      <button type="button" class="btn-table-ctrl btn-meja-stabil" onclick="bukaMejaStabilBeta()">
+        🧪 Coba Mode Meja Stabil (Beta)
+      </button>
     </div>
   </div>
 
@@ -1921,6 +1925,10 @@
       }
     }
 
+    // Mode Meja Stabil (Beta): halaman AR terpisah dengan anchor WebXR, mode lama tetap utuh
+    function bukaMejaStabilBeta() {
+      location.href = `./meja-stabil.html?m=${activeArModelIndex}`;
+    }
     function kembaliKeScanLKPD() {
       document.getElementById("screen-table-ar").classList.add("hidden");
       bukaModeAR();

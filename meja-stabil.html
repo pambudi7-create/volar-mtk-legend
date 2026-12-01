@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mode Meja Stabil (Beta) • VOLAR MTK Legend</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; background: #0f172a; color: #e2e8f0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .hidden { display: none !important; }
+
+    /* ---------- Layar awal (sebelum masuk AR) ---------- */
+    #start-screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; text-align: center; }
+    #start-screen img { width: 120px; }
+    h1 { font-size: 20px; margin: 0; color: #fde68a; }
+    .beta-tag { display: inline-block; font-size: 11px; font-weight: 800; background: #7c3aed; color: #fff; padding: 3px 8px; border-radius: 999px; letter-spacing: .5px; }
+    .tips { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; max-width: 420px; width: 100%; }
+    .tips b { color: #93c5fd; }
+    .model-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+    .model-pill { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    .model-pill.active { background: #1d4ed8; border-color: #60a5fa; }
+    .btn-main { width: 100%; max-width: 420px; border: 0; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 900; color: #1f2937; background: linear-gradient(135deg, #fde68a, #f59e0b); }
+    .btn-main:disabled { opacity: .5; }
+    .btn-link { background: none; border: 0; color: #93c5fd; font-size: 14px; text-decoration: underline; padding: 6px; }
+    #start-msg { font-size: 13px; color: #fca5a5; max-width: 420px; }
+
+    /* ---------- Overlay di dalam sesi AR (DOM Overlay) ---------- */
+    #ar-overlay { position: fixed; inset: 0; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .ar-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ar-status { flex: 1; text-align: center; background: rgba(15, 23, 42, .85); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; color: #fde68a; }
+    .ar-btn { border: 0; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, .85); }
+    .ar-btn.gold { background: #f59e0b; color: #1f2937; }
+    .ar-bottom { position: absolute; left: 12px; right: 12px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .ar-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .ar-hint { text-align: center; font-size: 12px; color: #e2e8f0; background: rgba(15, 23, 42, .7); border-radius: 10px; padding: 6px 10px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- ===================== LAYAR AWAL ===================== -->
+  <div id="start-screen">
+    <img src="./icons/logo-utuh.png" alt="VOLAR MTK Legend" />
+    <div><span class="beta-tag">BETA</span></div>
+    <h1>Mode Meja Stabil</h1>
+    <div class="model-row" id="model-row">
+      <button type="button" class="model-pill" data-idx="0">M1 Kubus</button>
+      <button type="button" class="model-pill" data-idx="1">M2 Balok</button>
+      <button type="button" class="model-pill" data-idx="2">M3 Prisma 3</button>
+      <button type="button" class="model-pill" data-idx="3">M4 Prisma 5</button>
+    </div>
+    <div class="tips">
+      <b>Cara pakai:</b><br />
+      1. Taruh LKPD/buku bermotif di meja, pastikan ruangan terang.<br />
+      2. Tekan <b>Mulai AR</b>, lalu gerakkan HP pelan ke kiri-kanan sampai muncul <b>lingkaran penanda</b> di meja.<br />
+      3. <b>Ketuk layar sekali</b> → objek dipaku di titik itu.<br />
+      4. 🤏 Cubit = perbesar/perkecil • ☝️ Geser 1 jari = putar objek.
+    </div>
+    <button type="button" class="btn-main" id="btn-start" disabled>Memuat model 3D...</button>
+    <div id="start-msg"></div>
+    <button type="button" class="btn-link" onclick="kembaliKeAplikasi()">⬅ Kembali ke Mode Meja biasa</button>
+  </div>
+
+  <!-- ===================== OVERLAY AR ===================== -->
+  <div id="ar-overlay" class="hidden">
+    <div class="ar-top">
+      <button type="button" class="ar-btn" id="btn-exit">✕ Keluar</button>
+      <div class="ar-status" id="ar-status">Gerakkan HP pelan ke arah meja...</div>
+    </div>
+    <div class="ar-bottom">
+      <div class="ar-hint" id="ar-hint">Tunggu lingkaran penanda muncul, lalu ketuk layar</div>
+      <div class="ar-row">
+        <button type="button" class="ar-btn" id="btn-replace">📍 Taruh Ulang</button>
+        <button type="button" class="ar-btn" id="btn-anim">🔄 Ulang Animasi</button>
+        <button type="button" class="ar-btn gold" id="btn-next">🧊 Ganti Model</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function kembaliKeAplikasi() { location.href = "./index.html"; }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    // Model & skala sama persis dengan Mode Meja di index.html (ukuran fisik ±17 cm)
+    const MODEL_VERSION = "3";
+    const MODELS = [
+      { name: "M1 Kubus Satuan",      src: `./models/m1_kubus.glb?v=${MODEL_VERSION}`,   scale: 0.05 },
+      { name: "M2 Balok 3×4×3",       src: `./models/m2_balok.glb?v=${MODEL_VERSION}`,   scale: 0.038 },
+      { name: "M3 Prisma Segitiga",   src: `./models/m3_prisma3.glb?v=${MODEL_VERSION}`, scale: 0.035 },
+      { name: "M4 Prisma Segilima",   src: `./models/m4_prisma5.glb?v=${MODEL_VERSION}`, scale: 0.036 }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const startBtn = $("btn-start");
+    const startMsg = $("start-msg");
+    const overlay = $("ar-overlay");
+    const statusEl = $("ar-status");
+    const hintEl = $("ar-hint");
+
+    let activeIdx = Math.min(3, Math.max(0, parseInt(new URLSearchParams(location.search).get("m") || "0", 10) || 0));
+
+    // ---------------- Three.js dasar ----------------
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType("local");
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.domElement.style.display = "none";
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.near = 0.01; sun.shadow.camera.far = 3;
+    sun.shadow.camera.left = -0.3; sun.shadow.camera.right = 0.3;
+    sun.shadow.camera.top = 0.3; sun.shadow.camera.bottom = -0.3;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
+
+    // Penanda (reticle) di permukaan meja
+    const reticle = new THREE.Mesh(
+      new THREE.RingGeometry(0.06, 0.08, 40).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.9 })
+    );
+    reticle.matrixAutoUpdate = false;
+    reticle.visible = false;
+    scene.add(reticle);
+
+    // Wadah objek yang dipaku ke anchor
+    const holder = new THREE.Group();
+    holder.visible = false;
+    scene.add(holder);
+    const spinner = new THREE.Group();   // putaran manual 1 jari + skala cubit
+    holder.add(spinner);
+    holder.add(sun); holder.add(sun.target);
+    sun.position.set(0.25, 0.6, 0.2);
+
+    // Bayangan kontak di meja: membantu mata "merasakan" objek menempel
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.ShadowMaterial({ opacity: 0.35 })
+    );
+    shadowPlane.receiveShadow = true;
+    holder.add(shadowPlane);
+
+    // ---------------- Model 3D & animasi ----------------
+    const loader = new GLTFLoader();
+    const cache = {};
+    let currentModel = null;
+    let mixer = null;
+    let actions = [];
+    let userScale = 1;
+
+    function loadModel(idx) {
+      if (!cache[idx]) cache[idx] = loader.loadAsync(MODELS[idx].src);
+      return cache[idx];
+    }
+
+    async function pasangModel(idx) {
+      const gltf = await loadModel(idx);
+      if (currentModel) spinner.remove(currentModel);
+      if (mixer) mixer.stopAllAction();
+      currentModel = gltf.scene;
+      currentModel.scale.setScalar(MODELS[idx].scale);
+      currentModel.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+      spinner.add(currentModel);
+      mixer = new THREE.AnimationMixer(currentModel);
+      actions = gltf.animations.map((clip) => mixer.clipAction(clip));
+      actions.forEach((a) => a.reset().play());
+    }
+
+    function ulangAnimasi() {
+      if (!mixer) return;
+      mixer.stopAllAction();
+      actions.forEach((a) => a.reset().play());
+    }
+
+    // ---------------- Layar awal ----------------
+    function tandaiPilihan() {
+      document.querySelectorAll(".model-pill").forEach((b) => b.classList.toggle("active", +b.dataset.idx === activeIdx));
+    }
+    document.querySelectorAll(".model-pill").forEach((b) => b.addEventListener("click", () => {
+      activeIdx = +b.dataset.idx; tandaiPilihan(); siapkanTombolMulai();
+    }));
+    tandaiPilihan();
+
+    async function siapkanTombolMulai() {
+      startBtn.disabled = true;
+      startBtn.textContent = "Memuat model 3D...";
+      const supported = navigator.xr && await navigator.xr.isSessionSupported("immersive-ar").catch(() => false);
+      if (!supported) {
+        startBtn.textContent = "AR tidak didukung di perangkat ini";
+        startMsg.textContent = "Mode ini butuh HP Android dengan Google Play Services for AR (ARCore) dan browser Chrome. Silakan pakai Mode Meja biasa.";
+        return;
+      }
+      try {
+        await loadModel(activeIdx);
+        startBtn.disabled = false;
+        startBtn.textContent = "📱 Mulai AR";
+      } catch (e) {
+        startBtn.textContent = "Gagal memuat model";
+        startMsg.textContent = "Periksa koneksi internet lalu muat ulang halaman.";
+      }
+    }
+    siapkanTombolMulai();
+
+    // ---------------- Sesi WebXR ----------------
+    let session = null;
+    let refSpace = null;
+    let hitSource = null;
+    let lastHit = null;
+    let anchor = null;
+    let placed = false;
+    let fallbackMatrix = null;   // dipakai bila perangkat tidak mendukung anchors
+    let yaw = 0;
+    let trackingHilang = false;
+
+    function setStatus(text) { statusEl.textContent = text; }
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        session = await navigator.xr.requestSession("immersive-ar", {
+          requiredFeatures: ["hit-test"],
+          optionalFeatures: ["anchors", "dom-overlay"],
+          domOverlay: { root: overlay }
+        });
+      } catch (e) {
+        startMsg.textContent = "Tidak bisa memulai AR: " + (e && e.message ? e.message : e);
+        return;
+      }
+      await pasangModel(activeIdx);
+      overlay.classList.remove("hidden");
+      $("start-screen").classList.add("hidden");
+      renderer.domElement.style.display = "block";
+      await renderer.xr.setSession(session);
+      refSpace = renderer.xr.getReferenceSpace();
+      const viewerSpace = await session.requestReferenceSpace("viewer");
+      hitSource = await session.requestHitTestSource({ space: viewerSpace });
+      resetPenempatan();
+      session.addEventListener("select", onSelect);
+      session.addEventListener("end", onSessionEnd);
+    });
+
+    function resetPenempatan() {
+      if (anchor && anchor.delete) { try { anchor.delete(); } catch (e) {} }
+      anchor = null; placed = false; fallbackMatrix = null;
+      holder.visible = false;
+      setStatus("Gerakkan HP pelan ke arah meja...");
+      hintEl.textContent = "Tunggu lingkaran penanda muncul, lalu ketuk layar";
+    }
+
+    async function onSelect() {
+      if (placed || !lastHit) return;   // setelah dipaku, ketukan tidak memindahkan objek
+      const hit = lastHit;
+      placed = true;
+      // Hadapkan objek ke arah pengguna saat ditaruh
+      const camPos = new THREE.Vector3().setFromMatrixPosition(renderer.xr.getCamera().matrixWorld);
+      const hitPos = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
+      yaw = Math.atan2(camPos.x - hitPos.x, camPos.z - hitPos.z);
+      if (hit.createAnchor) {
+        try {
+          anchor = await hit.createAnchor();
+          setStatus("✔ Objek dipaku ke meja (anchor aktif)");
+        } catch (e) {
+          anchor = null;
+        }
+      }
+      if (!anchor) {
+        fallbackMatrix = reticle.matrix.clone();
+        setStatus("✔ Objek ditaruh (perangkat tanpa anchor)");
+      }
+      hintEl.textContent = "🤏 Cubit = zoom • ☝️ Geser = putar • Taruh Ulang bila bergeser";
+      ulangAnimasi();
+    }
+
+    function onSessionEnd() {
+      if (hitSource) { try { hitSource.cancel(); } catch (e) {} }
+      hitSource = null; session = null; anchor = null; placed = false;
+      overlay.classList.add("hidden");
+      renderer.domElement.style.display = "none";
+      $("start-screen").classList.remove("hidden");
+      siapkanTombolMulai();
+    }
+
+    // Tombol overlay: cegah ketukan tombol ikut dianggap "taruh objek"
+    [ "btn-exit", "btn-replace", "btn-anim", "btn-next" ].forEach((id) => {
+      $(id).addEventListener("beforexrselect", (e) => e.preventDefault());
+    });
+    $("btn-exit").addEventListener("click", () => session && session.end());
+    $("btn-replace").addEventListener("click", resetPenempatan);
+    $("btn-anim").addEventListener("click", ulangAnimasi);
+    $("btn-next").addEventListener("click", async () => {
+      activeIdx = (activeIdx + 1) % MODELS.length;
+      setStatus("Memuat " + MODELS[activeIdx].name + "...");
+      await pasangModel(activeIdx);
+      setStatus(placed ? "✔ " + MODELS[activeIdx].name : "Gerakkan HP pelan ke arah meja...");
+    });
+
+    // ---------------- Gestur: cubit (zoom) & geser (putar) ----------------
+    let pinchStart = 0, scaleStart = 1, dragX = null, yawStart = 0;
+    const jarak = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    overlay.addEventListener("touchstart", (e) => {
+      if (!placed) return;
+      if (e.touches.length === 2) { pinchStart = jarak(e.touches); scaleStart = userScale; dragX = null; }
+      else if (e.touches.length === 1) { dragX = e.touches[0].clientX; yawStart = spinner.rotation.y; }
+    }, { passive: true });
+    overlay.addEventListener("touchmove", (e) => {
+      if (!placed) return;
+      if (e.touches.length === 2 && pinchStart > 0) {
+        userScale = THREE.MathUtils.clamp(scaleStart * jarak(e.touches) / pinchStart, 0.3, 4);
+        spinner.scale.setScalar(userScale);
+      } else if (e.touches.length === 1 && dragX !== null) {
+        spinner.rotation.y = yawStart + (e.touches[0].clientX - dragX) * 0.01;
+      }
+    }, { passive: true });
+    overlay.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinchStart = 0; if (e.touches.length === 0) dragX = null; }, { passive: true });
+
+    // ---------------- Loop render ----------------
+    const clock = new THREE.Clock();
+    const tmpPos = new THREE.Vector3(), tmpQuat = new THREE.Quaternion(), tmpScale = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    const yawQuat = new THREE.Quaternion();
+    const Y = new THREE.Vector3(0, 1, 0);
+
+    renderer.setAnimationLoop((t, frame) => {
+      const dt = clock.getDelta();
+      if (mixer) mixer.update(dt);
+      if (frame && refSpace) {
+        // 1) Cari permukaan datar (hanya bidang horizontal seperti meja/lantai)
+        lastHit = null;
+        if (!placed && hitSource) {
+          const hits = frame.getHitTestResults(hitSource);
+          for (const h of hits) {
+            const pose = h.getPose(refSpace);
+            if (!pose) continue;
+            reticle.matrix.fromArray(pose.transform.matrix);
+            up.set(0, 1, 0).applyQuaternion(tmpQuat.setFromRotationMatrix(reticle.matrix));
+            if (up.y > 0.85) { lastHit = h; break; }
+          }
+          reticle.visible = !!lastHit;
+          if (lastHit) { setStatus("Lingkaran muncul → ketuk layar untuk memaku objek"); }
+        } else {
+          reticle.visible = false;
+        }
+
+        // 2) Objek mengikuti anchor ARCore setiap frame (posisi dikoreksi bersama meja)
+        let m = null;
+        if (anchor) {
+          if (frame.trackedAnchors && !frame.trackedAnchors.has(anchor)) {
+            setStatus("⚠ Pelacakan meja hilang, gerakkan HP perlahan...");
+            trackingHilang = true;
+          } else {
+            if (trackingHilang) { setStatus("✔ Objek dipaku ke meja (anchor aktif)"); trackingHilang = false; }
+            const p = frame.getPose(anchor.anchorSpace, refSpace);
+            if (p) m = new THREE.Matrix4().fromArray(p.transform.matrix);
+          }
+        } else if (fallbackMatrix) {
+          m = fallbackMatrix;
+        }
+        if (m) {
+          m.decompose(tmpPos, tmpQuat, tmpScale);
+          holder.position.copy(tmpPos);
+          holder.quaternion.copy(yawQuat.setFromAxisAngle(Y, yaw)); // selalu tegak lurus meja
+          holder.visible = true;
+        } else if (!placed) {
+          holder.visible = false;
+        }
+      }
+      renderer.render(scene, camera);
+    });
+
+    window.addEventListener("resize", () => {
+      if (renderer.xr.isPresenting) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
