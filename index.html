@@ -469,7 +469,6 @@
       box-shadow: 0 6px 20px rgba(251, 191, 36, 0.55);
     }
     .btn-table-mode-ar:active { transform: scale(0.97); }
-    .btn-lock-marker { background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%); color: #1f2937; border-color: #fde68a; }
 
     /* ===================================================================== */
     /* LAYAR MODE MEJA AR 360° & SURFACE TRACKING (<model-viewer>)           */
@@ -1015,7 +1014,7 @@
         <li>Letakkan LKPD <b>rata di meja</b>, jangan dilipat atau melengkung.</li>
         <li>Gunakan <b>ruangan yang terang</b> dan hindari bayangan HP menutupi marker.</li>
         <li><b>Jangan scan dari layar</b> laptop/HP lain: pantulan dan kedipan layar membuat objek goyang.</li>
-        <li>Di HP yang mendukung ARCore, tekan <b>📌 Kunci di Marker</b> agar objek diam stabil di atas marker.</li>
+        <li>Di HP yang mendukung ARCore, buka <b>Taruh di Meja</b> lalu tekan <b>📱 Taruh di Meja</b> agar objek terkunci stabil di meja.</li>
       </ul>
 
       <div style="font-size:11.5px; font-weight:900; color:var(--gold-text); letter-spacing:0.6px; margin-bottom:6px;">KONTAK</div>
@@ -1367,9 +1366,6 @@
       <div class="ar-scaf-tag" id="ar-scaf-tag">💡 PANDUAN PENGAMATAN</div>
       <h3 id="ar-info-title">Arahkan Kamera ke Marker 1 – 4 pada LKPD</h3>
       <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
-      <button type="button" id="btn-lock-marker" class="btn-table-mode-ar btn-lock-marker hidden" onclick="kunciDiMarker()">
-        📌 Kunci di Marker (Objek Diam Stabil)
-      </button>
       <button type="button" id="btn-open-table-ar" class="btn-table-mode-ar" onclick="bukaModeMejaDariAR()">
         📐 Taruh di Meja (Lihat Samping 360°)
       </button>
@@ -1730,6 +1726,9 @@
     ];
 
     let activeArModelIndex = 0;
+    // Urutan gambar di targets.mind (marker baru): indeks 0 = M3, 1 = M4, 2 = M2, 3 = M1.
+    // Array ini memetakan model M1..M4 ke indeks target di file .mind tersebut.
+    const MARKER_TARGET_INDEX = [3, 2, 0, 1];
 
     // PERTANYAAN PEMANTIK (SCAFFOLDING) TANPA BOCORAN RUMUS
     const SCAFFOLDING_MARKER = [
@@ -1782,7 +1781,6 @@
 
       const btnTable = document.getElementById("btn-open-table-ar");
       btnTable.classList.remove("highlight-gold");
-      document.getElementById("btn-lock-marker").classList.add("hidden");
       btnTable.textContent = "📐 Taruh di Meja (Lihat Samping 360°)";
 
       const container = document.getElementById("ar-container");
@@ -1812,7 +1810,7 @@
       container.innerHTML = `
         <a-scene
           embedded
-          mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 1000; missTolerance: 5; warmupTolerance: 3;"
+          mindar-image="imageTargetSrc: ./targets.mind?v=4; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 1000; missTolerance: 20; warmupTolerance: 3;"
           color-space="sRGB"
           renderer="colorManagement: true; physicallyCorrectLights: true; precision: mediump; antialias: true;"
           vr-mode-ui="enabled: false"
@@ -1825,22 +1823,22 @@
           <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
           <!-- MARKER 1: Kubus Satuan -->
-          <a-entity id="target-0" mindar-image-target="targetIndex: 0">
+          <a-entity id="target-0" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[0]}">
             <a-gltf-model src="${AR_MODELS[0].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[0].markerScale}" smooth-anim></a-gltf-model>
           </a-entity>
 
           <!-- MARKER 2: Balok 3x4x3 -->
-          <a-entity id="target-1" mindar-image-target="targetIndex: 1">
+          <a-entity id="target-1" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[1]}">
             <a-gltf-model src="${AR_MODELS[1].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[1].markerScale}" smooth-anim></a-gltf-model>
           </a-entity>
 
           <!-- MARKER 3: Prisma Segitiga -->
-          <a-entity id="target-2" mindar-image-target="targetIndex: 2">
+          <a-entity id="target-2" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[2]}">
             <a-gltf-model src="${AR_MODELS[2].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[2].markerScale}" smooth-anim></a-gltf-model>
           </a-entity>
 
           <!-- MARKER 4: Prisma Segilima -->
-          <a-entity id="target-3" mindar-image-target="targetIndex: 3">
+          <a-entity id="target-3" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[3]}">
             <a-gltf-model src="${AR_MODELS[3].src}" position="0 0 0.02" rotation="90 0 0" scale="${AR_MODELS[3].markerScale}" smooth-anim></a-gltf-model>
           </a-entity>
         </a-scene>
@@ -1866,7 +1864,6 @@
           document.getElementById("ar-info-desc").textContent = SCAFFOLDING_MARKER[i].pertanyaan;
 
           btnTable.classList.add("highlight-gold");
-          if (dukungARMejaStabil) document.getElementById("btn-lock-marker").classList.remove("hidden");
           btnTable.textContent = `📐 Taruh Marker ${i + 1} di Meja (Lihat Samping 360°)`;
         });
         el.addEventListener("targetLost", () => {
@@ -1892,14 +1889,10 @@
       };
     }
 
-    // Tombol "Kunci di Marker" hanya muncul di HP yang mendukung WebXR AR (ARCore)
+    // Cek sekali apakah HP mendukung AR meja stabil (WebXR immersive-ar / ARCore)
     let dukungARMejaStabil = false;
     if (navigator.xr && navigator.xr.isSessionSupported) {
       navigator.xr.isSessionSupported("immersive-ar").then(ok => { dukungARMejaStabil = !!ok; }).catch(() => {});
-    }
-    function kunciDiMarker() {
-      hentikanKameraMindAR();
-      location.href = `./meja-stabil.html?m=${activeArModelIndex}&marker=1`;
     }
 
     function tutupModeAR() {
@@ -1955,18 +1948,16 @@
 
     // Taruh di Meja: buka AR meja dengan anchor WebXR (meja-stabil.html) untuk model yang sedang dipilih
     function bukaTaruhDiMeja() {
+      if (!dukungARMejaStabil) {
+        alert("HP Anda tidak mendukung fitur Taruh di Meja. Kamu tetap bisa mengamati objek 3D di layar ini: geser untuk memutar, cubit untuk memperbesar, dan tekan 'Sudut Samping'.");
+        return;
+      }
       location.href = `./meja-stabil.html?m=${activeArModelIndex}`;
     }
 
     // Kembali dari AR meja (index.html?meja=N): langsung tampilkan tampilan 3D layar untuk model yang sama
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(location.search);
-      if (params.has("scan")) {
-        history.replaceState(null, "", location.pathname);
-        document.getElementById("screen-home").classList.add("hidden");
-        bukaModeAR();
-        return;
-      }
       if (!params.has("meja")) return;
       const idx = Math.min(3, Math.max(0, parseInt(params.get("meja"), 10) || 0));
       history.replaceState(null, "", location.pathname);

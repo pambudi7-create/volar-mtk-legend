@@ -108,20 +108,7 @@
     const hintEl = $("ar-hint");
 
     // Kembali ke tampilan 3D di layar (index.html) dengan model yang sama
-    const dariMarker = new URLSearchParams(location.search).get("marker") === "1";
-    window.kembaliKeAplikasi = () => {
-      location.href = dariMarker ? "./index.html?scan=1" : `./index.html?meja=${activeIdx}`;
-    };
-    if (dariMarker) {
-      document.querySelector("h1").textContent = "📌 Kunci di Marker";
-      document.querySelector(".tips").innerHTML =
-        "<b>Cara pakai:</b><br />" +
-        "1. Letakkan LKPD rata di meja, ruangan terang.<br />" +
-        "2. Tekan <b>Mulai AR</b>, arahkan HP ke LKPD sampai muncul <b>lingkaran penanda</b>.<br />" +
-        "3. Geser lingkaran ke <b>tengah gambar marker</b>, lalu <b>ketuk layar sekali</b> → objek dipaku di atas marker.<br />" +
-        "4. 🤏 Cubit = perbesar/perkecil • ☝️ Geser 1 jari = putar objek.";
-      document.querySelector(".btn-link").textContent = "⬅ Kembali ke Scan Marker LKPD";
-    }
+    window.kembaliKeAplikasi = () => { location.href = `./index.html?meja=${activeIdx}`; };
 
     let activeIdx = Math.min(3, Math.max(0, parseInt(new URLSearchParams(location.search).get("m") || "0", 10) || 0));
 
@@ -280,9 +267,7 @@
       anchor = null; placed = false; fallbackMatrix = null;
       holder.visible = false;
       setStatus("Gerakkan HP pelan ke arah meja...");
-      hintEl.textContent = dariMarker
-        ? "Arahkan lingkaran ke tengah gambar marker, lalu ketuk layar"
-        : "Tunggu lingkaran penanda muncul, lalu ketuk layar";
+      hintEl.textContent = "Tunggu lingkaran penanda muncul, lalu ketuk layar";
     }
 
     async function onSelect() {
