@@ -600,7 +600,6 @@
       box-shadow: 0 6px 18px rgba(251, 191, 36, 0.45);
     }
     .btn-arcore-place:active { transform: scale(0.98); }
-    .btn-meja-stabil { width: 100%; margin-top: 8px; }
 
     /* ===================================================================== */
     /* LEADERBOARD MINIMIZE / MAXIMIZE DI LAYAR SISWA                        */
@@ -1414,11 +1413,8 @@
         <button type="button" class="btn-table-ctrl" onclick="putarUlangAnimasiMeja()">🔄 Ulang Animasi</button>
         <button type="button" class="btn-table-ctrl" onclick="lihatDariSampingMeja()">👁️ Sudut Samping</button>
       </div>
-      <button type="button" class="btn-arcore-place" onclick="aktifkanARCoreMeja()">
-        📱 Taruh di Meja Nyata (Deteksi Bidang ARCore)
-      </button>
-      <button type="button" class="btn-table-ctrl btn-meja-stabil" onclick="bukaMejaStabilBeta()">
-        🧪 Coba Mode Meja Stabil (Beta)
+      <button type="button" class="btn-arcore-place" onclick="bukaTaruhDiMeja()">
+        📱 Taruh di Meja
       </button>
     </div>
   </div>
@@ -1915,20 +1911,21 @@
       viewer.cameraOrbit = "0deg 87deg auto";
     }
 
-    function aktifkanARCoreMeja() {
-      const viewer = document.getElementById("table-model-viewer");
-      if (!viewer) return;
-      if (viewer.canActivateAR && typeof viewer.activateAR === "function") {
-        viewer.activateAR();
-      } else {
-        alert("Perangkat atau browser ini belum mendukung deteksi meja otomatis (ARCore). Kamu tetap bisa memutar 360°, menekan 'Sudut Samping', dan mencubit layar dengan 2 jari untuk memperbesar objek!");
-      }
-    }
-
-    // Mode Meja Stabil (Beta): halaman AR terpisah dengan anchor WebXR, mode lama tetap utuh
-    function bukaMejaStabilBeta() {
+    // Taruh di Meja: buka AR meja dengan anchor WebXR (meja-stabil.html) untuk model yang sedang dipilih
+    function bukaTaruhDiMeja() {
       location.href = `./meja-stabil.html?m=${activeArModelIndex}`;
     }
+
+    // Kembali dari AR meja (index.html?meja=N): langsung tampilkan tampilan 3D layar untuk model yang sama
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("meja")) return;
+      const idx = Math.min(3, Math.max(0, parseInt(params.get("meja"), 10) || 0));
+      history.replaceState(null, "", location.pathname);
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-table-ar").classList.remove("hidden");
+      pilihModelMeja(idx);
+    });
     function kembaliKeScanLKPD() {
       document.getElementById("screen-table-ar").classList.add("hidden");
       bukaModeAR();

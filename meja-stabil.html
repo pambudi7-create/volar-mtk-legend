@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mode Meja Stabil (Beta) • VOLAR MTK Legend</title>
+  <title>Taruh di Meja • VOLAR MTK Legend</title>
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="icon" href="./icons/icon-192.png" />
   <style>
@@ -15,7 +15,6 @@
     #start-screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; text-align: center; }
     #start-screen img { width: 120px; }
     h1 { font-size: 20px; margin: 0; color: #fde68a; }
-    .beta-tag { display: inline-block; font-size: 11px; font-weight: 800; background: #7c3aed; color: #fff; padding: 3px 8px; border-radius: 999px; letter-spacing: .5px; }
     .tips { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px 14px; text-align: left; font-size: 13px; line-height: 1.55; max-width: 420px; width: 100%; }
     .tips b { color: #93c5fd; }
     .model-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
@@ -30,10 +29,12 @@
     #ar-overlay { position: fixed; inset: 0; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
     .ar-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .ar-status { flex: 1; text-align: center; background: rgba(15, 23, 42, .85); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; color: #fde68a; }
-    .ar-btn { border: 0; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, .85); }
-    .ar-btn.gold { background: #f59e0b; color: #1f2937; }
+    .ar-btn { border: 1px solid rgba(148, 163, 184, .35); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, .85); }
+    .ar-btn.gold { background: #f59e0b; border-color: #fde68a; color: #1f2937; }
     .ar-bottom { position: absolute; left: 12px; right: 12px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
-    .ar-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .ar-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ar-row .ar-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; font-size: 12px; }
+    .ar-row .ar-btn span { font-size: 20px; line-height: 1; }
     .ar-hint { text-align: center; font-size: 12px; color: #e2e8f0; background: rgba(15, 23, 42, .7); border-radius: 10px; padding: 6px 10px; }
   </style>
   <script type="importmap">
@@ -49,8 +50,7 @@
   <!-- ===================== LAYAR AWAL ===================== -->
   <div id="start-screen">
     <img src="./icons/logo-utuh.png" alt="VOLAR MTK Legend" />
-    <div><span class="beta-tag">BETA</span></div>
-    <h1>Mode Meja Stabil</h1>
+    <h1>📱 Taruh di Meja</h1>
     <div class="model-row" id="model-row">
       <button type="button" class="model-pill" data-idx="0">M1 Kubus</button>
       <button type="button" class="model-pill" data-idx="1">M2 Balok</button>
@@ -66,7 +66,7 @@
     </div>
     <button type="button" class="btn-main" id="btn-start" disabled>Memuat model 3D...</button>
     <div id="start-msg"></div>
-    <button type="button" class="btn-link" onclick="kembaliKeAplikasi()">⬅ Kembali ke Mode Meja biasa</button>
+    <button type="button" class="btn-link" onclick="kembaliKeAplikasi()">⬅ Kembali ke tampilan 3D di layar</button>
   </div>
 
   <!-- ===================== OVERLAY AR ===================== -->
@@ -78,16 +78,13 @@
     <div class="ar-bottom">
       <div class="ar-hint" id="ar-hint">Tunggu lingkaran penanda muncul, lalu ketuk layar</div>
       <div class="ar-row">
-        <button type="button" class="ar-btn" id="btn-replace">📍 Taruh Ulang</button>
-        <button type="button" class="ar-btn" id="btn-anim">🔄 Ulang Animasi</button>
-        <button type="button" class="ar-btn gold" id="btn-next">🧊 Ganti Model</button>
+        <button type="button" class="ar-btn" id="btn-anim"><span>🔄</span>Ulang Animasi</button>
+        <button type="button" class="ar-btn" id="btn-replace"><span>📍</span>Taruh Ulang</button>
+        <button type="button" class="ar-btn gold" id="btn-next"><span>🧊</span>Ganti Objek</button>
       </div>
     </div>
   </div>
 
-  <script>
-    function kembaliKeAplikasi() { location.href = "./index.html"; }
-  </script>
 
   <script type="module">
     import * as THREE from "three";
@@ -109,6 +106,9 @@
     const overlay = $("ar-overlay");
     const statusEl = $("ar-status");
     const hintEl = $("ar-hint");
+
+    // Kembali ke tampilan 3D di layar (index.html) dengan model yang sama
+    window.kembaliKeAplikasi = () => { location.href = `./index.html?meja=${activeIdx}`; };
 
     let activeIdx = Math.min(3, Math.max(0, parseInt(new URLSearchParams(location.search).get("m") || "0", 10) || 0));
 
@@ -297,6 +297,7 @@
     function onSessionEnd() {
       if (hitSource) { try { hitSource.cancel(); } catch (e) {} }
       hitSource = null; session = null; anchor = null; placed = false;
+      kembaliKeAplikasi();
       overlay.classList.add("hidden");
       renderer.domElement.style.display = "none";
       $("start-screen").classList.remove("hidden");
@@ -314,7 +315,7 @@
       activeIdx = (activeIdx + 1) % MODELS.length;
       setStatus("Memuat " + MODELS[activeIdx].name + "...");
       await pasangModel(activeIdx);
-      setStatus(placed ? "✔ " + MODELS[activeIdx].name : "Gerakkan HP pelan ke arah meja...");
+      setStatus(placed ? "✔ " + MODELS[activeIdx].name + " dipaku di meja" : "Gerakkan HP pelan ke arah meja...");
     });
 
     // ---------------- Gestur: cubit (zoom) & geser (putar) ----------------
