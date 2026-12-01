@@ -432,8 +432,33 @@
     .ar-icon-btn { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
     /* Cadangan: tombol Enter VR/AR bawaan A-Frame tidak boleh tampil di scan marker */
     #screen-ar .a-enter-vr, #screen-ar .a-enter-ar { display: none !important; }
-    .ar-hud-bottom {
+    .ar-bottom-stack {
       position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 260;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+    }
+    .ar-bottom-stack > * { pointer-events: auto; }
+    .ar-media-bar { display: flex; gap: 14px; align-items: center; justify-content: center; }
+    .ar-media-btn {
+      width: 48px; height: 48px; border-radius: 50%; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; line-height: 1; font-family: inherit; cursor: pointer;
+      background: rgba(11, 17, 32, 0.86); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25); color: #f8fafc;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .ar-media-btn.utama { width: 56px; height: 56px; font-size: 22px; border: 2px solid #fbbf24; color: #fde047; }
+    .ar-media-btn:active { transform: scale(0.94); }
+    .ar-panel-head {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font-family: inherit; text-align: left;
+      min-height: 30px;
+    }
+    .ar-panel-head .ar-scaf-tag { margin-bottom: 0; }
+    .ar-panel-chev { font-size: 11px; font-weight: 800; color: #cbd5e1; white-space: nowrap; }
+    .ar-panel-body { margin-top: 6px; }
+    .terlipat .ar-panel-body { display: none; }
+    .ar-hud-bottom {
+      width: 100%;
       background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
       border: 1.5px solid #fbbf24; border-radius: 18px; padding: 13px 15px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
@@ -576,12 +601,13 @@
     }
     .table-controls-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
-      margin-bottom: 8px;
+      margin: 8px 0;
     }
     .btn-table-ctrl {
-      padding: 9px 10px;
+      min-height: 44px;
+      padding: 9px 6px;
       border-radius: 10px;
       border: 1.5px solid rgba(56, 189, 248, 0.45);
       background: rgba(30, 41, 59, 0.9);
@@ -1371,13 +1397,24 @@
       </div>
       <div class="ar-pill" id="ar-status-badge" style="color:#93c5fd;">Mencari Marker LKPD...</div>
     </div>
-    <div class="ar-hud-bottom">
-      <div class="ar-scaf-tag" id="ar-scaf-tag">💡 PANDUAN PENGAMATAN</div>
-      <h3 id="ar-info-title">Arahkan Kamera ke Marker 1 – 4 pada LKPD</h3>
-      <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang dan posisikan marker di tengah layar. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
-      <button type="button" id="btn-open-table-ar" class="btn-table-mode-ar" onclick="bukaModeMejaDariAR()">
-        📐 Taruh di Meja (Lihat Samping 360°)
-      </button>
+    <div class="ar-bottom-stack">
+      <div class="ar-media-bar">
+        <button type="button" class="ar-media-btn" onclick="ulangAnimasiMarker()" title="Ulang dari awal" aria-label="Ulang animasi dari awal">⏮</button>
+        <button type="button" class="ar-media-btn utama" id="btn-ar-playpause" onclick="toggleAnimasiMarker()" title="Jeda" aria-label="Jeda animasi">⏸</button>
+      </div>
+      <div class="ar-hud-bottom" id="ar-panel">
+        <button type="button" class="ar-panel-head" onclick="lipatPanel('ar-panel')" aria-expanded="true">
+          <span class="ar-scaf-tag" id="ar-scaf-tag">💡 PANDUAN PENGAMATAN</span>
+          <span class="ar-panel-chev">Sembunyikan ▾</span>
+        </button>
+        <div class="ar-panel-body">
+          <h3 id="ar-info-title">Arahkan Kamera ke Marker 1 – 4 pada LKPD</h3>
+          <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang dan posisikan marker di tengah layar. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
+        </div>
+        <button type="button" id="btn-open-table-ar" class="btn-table-mode-ar" onclick="bukaModeMejaDariAR()">
+          📐 Taruh di Meja (Lihat Samping 360°)
+        </button>
+      </div>
     </div>
     <div id="ar-container"></div>
   </div>
@@ -1423,13 +1460,19 @@
       </model-viewer>
     </div>
 
-    <div class="table-ar-bottom">
-      <div class="ar-scaf-tag" id="table-scaf-tag">🔍 PERTANYAAN PEMANTIK • MARKER 1</div>
-      <h3 id="table-info-title">Eksplorasi Kubus Satuan</h3>
-      <p id="table-info-desc">Amati bangun ruang ini dari atas maupun sejajar sisi samping!</p>
+    <div class="table-ar-bottom" id="table-panel">
+      <button type="button" class="ar-panel-head" onclick="lipatPanel('table-panel')" aria-expanded="true">
+        <span class="ar-scaf-tag" id="table-scaf-tag">🔍 PERTANYAAN PEMANTIK • MARKER 1</span>
+        <span class="ar-panel-chev">Sembunyikan ▾</span>
+      </button>
+      <div class="ar-panel-body">
+        <h3 id="table-info-title">Eksplorasi Kubus Satuan</h3>
+        <p id="table-info-desc">Amati bangun ruang ini dari atas maupun sejajar sisi samping!</p>
+      </div>
       <div class="table-controls-row">
-        <button type="button" class="btn-table-ctrl" onclick="putarUlangAnimasiMeja()">🔄 Ulang Animasi</button>
-        <button type="button" class="btn-table-ctrl" onclick="lihatDariSampingMeja()">👁️ Sudut Samping</button>
+        <button type="button" class="btn-table-ctrl" onclick="putarUlangAnimasiMeja()" aria-label="Ulang animasi dari awal">⏮ Ulang</button>
+        <button type="button" class="btn-table-ctrl" id="btn-meja-playpause" onclick="toggleAnimasiMeja()" aria-label="Jeda animasi">⏸ Jeda</button>
+        <button type="button" class="btn-table-ctrl" onclick="lihatDariSampingMeja()">👁️ Samping</button>
       </div>
       <button type="button" class="btn-arcore-place" onclick="bukaTaruhDiMeja()">
         📱 Taruh di Meja
@@ -1802,25 +1845,34 @@
       const container = document.getElementById("ar-container");
       markerUserScale = 1;
       markerYawDeg = 0;
+      setAnimasiMarkerJeda(false);
+      markerPanelTerakhir = -1;
 
       if (!AFRAME.components["smooth-anim"]) {
         AFRAME.registerComponent("smooth-anim", {
           init: function () {
             this.mixer = null;
+            this.actions = [];
             this.el.addEventListener("model-loaded", (e) => {
               const model = e.detail.model;
               if (model.animations && model.animations.length > 0) {
                 this.mixer = new THREE.AnimationMixer(model);
-                model.animations.forEach((clip) => {
+                this.actions = model.animations.map((clip) => {
                   const action = this.mixer.clipAction(clip);
                   action.timeScale = 0.85;
                   action.play();
+                  return action;
                 });
               }
             });
           },
+          ulang: function () {
+            if (!this.mixer) return;
+            this.actions.forEach((a) => a.reset().play());
+            this.mixer.update(0);
+          },
           tick: function (time, delta) {
-            if (this.mixer) this.mixer.update(delta / 1000);
+            if (this.mixer && !animasiMarkerJeda) this.mixer.update(delta / 1000);
           }
         });
       }
@@ -1882,6 +1934,8 @@
         jagaBentukTetapKaku(el.object3D);
         el.addEventListener("targetFound", () => {
           activeArModelIndex = i;
+          // Marker baru terdeteksi: buka lagi kotak teks agar pertanyaan pemantiknya terbaca
+          if (i !== markerPanelTerakhir) { lipatPanel("ar-panel", false); markerPanelTerakhir = i; }
           document.getElementById("ar-status-badge").textContent = `✔ Marker ${i + 1} Terkunci`;
           document.getElementById("ar-status-badge").style.color = "#34d399";
           document.getElementById("ar-scaf-tag").textContent = SCAFFOLDING_MARKER[i].tag;
@@ -1896,6 +1950,37 @@
           document.getElementById("ar-status-badge").style.color = "#93c5fd";
         });
       }
+    }
+
+    // Kotak teks bawah bisa dilipat (ketuk judulnya) agar tidak menutupi objek
+    function lipatPanel(id, lipat) {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      const jadiLipat = typeof lipat === "boolean" ? lipat : !panel.classList.contains("terlipat");
+      panel.classList.toggle("terlipat", jadiLipat);
+      const head = panel.querySelector(".ar-panel-head");
+      head.setAttribute("aria-expanded", String(!jadiLipat));
+      head.querySelector(".ar-panel-chev").textContent = jadiLipat ? "Tampilkan ▴" : "Sembunyikan ▾";
+    }
+
+    // Kontrol animasi di scan marker: ⏯ jeda/lanjut, ⏮ ulang dari awal
+    let animasiMarkerJeda = false;
+    let markerPanelTerakhir = -1;
+    function setAnimasiMarkerJeda(jeda) {
+      animasiMarkerJeda = jeda;
+      const btn = document.getElementById("btn-ar-playpause");
+      if (!btn) return;
+      btn.textContent = jeda ? "▶" : "⏸";
+      btn.title = jeda ? "Putar" : "Jeda";
+      btn.setAttribute("aria-label", jeda ? "Putar animasi" : "Jeda animasi");
+    }
+    function toggleAnimasiMarker() { setAnimasiMarkerJeda(!animasiMarkerJeda); }
+    function ulangAnimasiMarker() {
+      document.querySelectorAll("#ar-container [smooth-anim]").forEach(el => {
+        const c = el.components && el.components["smooth-anim"];
+        if (c) c.ulang();
+      });
+      setAnimasiMarkerJeda(false);
     }
 
     // Cegah objek marker "merenggang" atau "miring": sebelum digambar, buang distorsi (shear)
@@ -1957,7 +2042,7 @@
       const layar = document.getElementById("screen-ar");
       let pinchAwal = 0, skalaAwal = 1, geserX = null, yawAwal = 0;
       const jarak = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-      const diAbaikan = e => e.target.closest && e.target.closest("button, .ar-hud-bottom");
+      const diAbaikan = e => e.target.closest && e.target.closest("button, .ar-bottom-stack");
       layar.addEventListener("touchstart", e => {
         if (diAbaikan(e)) return;
         if (e.touches.length === 2) { pinchAwal = jarak(e.touches); skalaAwal = markerUserScale; geserX = null; }
@@ -2006,6 +2091,7 @@
       document.getElementById("table-scaf-tag").textContent = scaf.tag;
       document.getElementById("table-info-title").textContent = scaf.judul;
       document.getElementById("table-info-desc").textContent = scaf.pertanyaan;
+      lipatPanel("table-panel", false);
 
       if (viewer) {
         viewer.setAttribute("scale", model.tableArScale);
@@ -2022,7 +2108,27 @@
         viewer.currentTime = 0;
         viewer.play();
       } catch (e) {}
+      tandaiTombolAnimasiMeja();
     }
+
+    function tandaiTombolAnimasiMeja() {
+      const viewer = document.getElementById("table-model-viewer");
+      const btn = document.getElementById("btn-meja-playpause");
+      if (!viewer || !btn) return;
+      const jeda = !!viewer.paused;
+      btn.textContent = jeda ? "▶ Putar" : "⏸ Jeda";
+      btn.setAttribute("aria-label", jeda ? "Putar animasi" : "Jeda animasi");
+    }
+    function toggleAnimasiMeja() {
+      const viewer = document.getElementById("table-model-viewer");
+      if (!viewer) return;
+      try { viewer.paused ? viewer.play() : viewer.pause(); } catch (e) {}
+      tandaiTombolAnimasiMeja();
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      const viewer = document.getElementById("table-model-viewer");
+      if (viewer) ["load", "play", "pause"].forEach(ev => viewer.addEventListener(ev, tandaiTombolAnimasiMeja));
+    });
 
     function lihatDariSampingMeja() {
       const viewer = document.getElementById("table-model-viewer");
@@ -2033,7 +2139,7 @@
     // Taruh di Meja: buka AR meja dengan anchor WebXR (meja-stabil.html) untuk model yang sedang dipilih
     function bukaTaruhDiMeja() {
       if (!dukungARMejaStabil) {
-        alert("HP Anda tidak mendukung fitur Taruh di Meja. Kamu tetap bisa mengamati objek 3D di layar ini: geser untuk memutar, cubit untuk memperbesar, dan tekan 'Sudut Samping'.");
+        alert("HP Anda tidak mendukung fitur Taruh di Meja. Kamu tetap bisa mengamati objek 3D di layar ini: geser untuk memutar, cubit untuk memperbesar, dan tekan 'Samping'.");
         return;
       }
       location.href = `./meja-stabil.html?m=${activeArModelIndex}`;
