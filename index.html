@@ -428,7 +428,10 @@
       border: 1.5px solid rgba(255, 255, 255, 0.2); color: #f8fafc;
       padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; pointer-events: auto;
     }
-    .ar-reset-btn { cursor: pointer; color: #fde68a; font-family: inherit; }
+    .ar-reset-btn { color: #fde68a; }
+    .ar-icon-btn { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+    /* Cadangan: tombol Enter VR/AR bawaan A-Frame tidak boleh tampil di scan marker */
+    #screen-ar .a-enter-vr, #screen-ar .a-enter-ar { display: none !important; }
     .ar-hud-bottom {
       position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 260;
       background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
@@ -1362,8 +1365,10 @@
   <!-- ===================================================================== -->
   <div id="screen-ar" class="hidden">
     <div class="ar-hud-top">
-      <button type="button" class="ar-pill" style="cursor:pointer;" onclick="tutupModeAR()">⬅ Kembali</button>
-      <button type="button" class="ar-pill ar-reset-btn" onclick="resetTransformMarker()">⟲ Ukuran awal</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ar-pill ar-icon-btn" onclick="tutupModeAR()" title="Kembali" aria-label="Kembali">⬅</button>
+        <button type="button" class="ar-pill ar-icon-btn ar-reset-btn" onclick="resetTransformMarker()" title="Ukuran awal" aria-label="Kembalikan ukuran dan arah awal">⟲</button>
+      </div>
       <div class="ar-pill" id="ar-status-badge" style="color:#93c5fd;">Mencari Marker LKPD...</div>
     </div>
     <div class="ar-hud-bottom">
@@ -1703,35 +1708,40 @@
         index: 0,
         shortName: "Marker 1: Kubus Satuan",
         src: `./models/m1_kubus.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.081 0.081 0.081",
+        markerScale: "0.171 0.171 0.171",
+        arenaMinY: 0.26,
         tableArScale: "0.05 0.05 0.05"
       },
       {
         index: 1,
         shortName: "Marker 2: Balok 3×4×3",
         src: `./models/m2_balok.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.059 0.059 0.059",
+        markerScale: "0.125 0.125 0.125",
+        arenaMinY: 0.29,
         tableArScale: "0.038 0.038 0.038"
       },
       {
         index: 2,
         shortName: "Marker 3: Prisma Segitiga",
         src: `./models/m3_prisma3.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.053 0.053 0.053",
+        markerScale: "0.112 0.112 0.112",
+        arenaMinY: 0.29,
         tableArScale: "0.035 0.035 0.035"
       },
       {
         index: 3,
         shortName: "Marker 4: Prisma Segilima",
         src: `./models/m4_prisma5.glb?v=${MODEL_VERSION}`,
-        markerScale: "0.055 0.055 0.055",
+        markerScale: "0.116 0.116 0.116",
+        arenaMinY: 0.29,
         tableArScale: "0.036 0.036 0.036"
       }
     ];
 
     let activeArModelIndex = 0;
     // markerScale di bawah: lebar alas arena (diukur selama animasi) M1-M4 = 6,15 / 8,42 / 9,35 / 9,07 satuan model,
-    // sehingga skala ini membuat alas arena ±0,5x lebar marker.
+    // sehingga skala ini membuat alas arena ±1,05x lebar marker. arenaMinY = jarak dasar alas di bawah titik asal model,
+    // dipakai untuk mengangkat objek agar dasar alas duduk tepat di bidang marker.
     // Urutan gambar di targets.mind (marker baru): indeks 0 = M3, 1 = M4, 2 = M2, 3 = M1.
     // Array ini memetakan model M1..M4 ke indeks target di file .mind tersebut.
     const MARKER_TARGET_INDEX = [3, 2, 0, 1];
@@ -1821,7 +1831,7 @@
           mindar-image="imageTargetSrc: ./targets.mind?v=4; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 1000; missTolerance: 10; warmupTolerance: 3;"
           color-space="sRGB"
           renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true;"
-          vr-mode-ui="enabled: false"
+          xr-mode-ui="enabled: false"
           device-orientation-permission-ui="enabled: false">
 
           <a-light type="ambient" color="#ffffff" intensity="0.95"></a-light>
@@ -1832,22 +1842,22 @@
 
           <!-- MARKER 1: Kubus Satuan -->
           <a-entity id="target-0" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[0]}">
-            <a-entity position="0 0 0.02" rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="0" src="${AR_MODELS[0].src}" scale="${AR_MODELS[0].markerScale}" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -0.03 0"></a-circle></a-gltf-model></a-entity>
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="0" src="${AR_MODELS[0].src}" scale="${AR_MODELS[0].markerScale}" position="0 ${AR_MODELS[0].arenaMinY * parseFloat(AR_MODELS[0].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[0].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 2: Balok 3x4x3 -->
           <a-entity id="target-1" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[1]}">
-            <a-entity position="0 0 0.02" rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="1" src="${AR_MODELS[1].src}" scale="${AR_MODELS[1].markerScale}" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -0.03 0"></a-circle></a-gltf-model></a-entity>
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="1" src="${AR_MODELS[1].src}" scale="${AR_MODELS[1].markerScale}" position="0 ${AR_MODELS[1].arenaMinY * parseFloat(AR_MODELS[1].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[1].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 3: Prisma Segitiga -->
           <a-entity id="target-2" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[2]}">
-            <a-entity position="0 0 0.02" rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="2" src="${AR_MODELS[2].src}" scale="${AR_MODELS[2].markerScale}" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -0.03 0"></a-circle></a-gltf-model></a-entity>
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="2" src="${AR_MODELS[2].src}" scale="${AR_MODELS[2].markerScale}" position="0 ${AR_MODELS[2].arenaMinY * parseFloat(AR_MODELS[2].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[2].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
 
           <!-- MARKER 4: Prisma Segilima -->
           <a-entity id="target-3" mindar-image-target="targetIndex: ${MARKER_TARGET_INDEX[3]}">
-            <a-entity position="0 0 0.02" rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="3" src="${AR_MODELS[3].src}" scale="${AR_MODELS[3].markerScale}" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -0.03 0"></a-circle></a-gltf-model></a-entity>
+            <a-entity rotation="90 0 0"><a-gltf-model class="ar-marker-model" data-idx="3" src="${AR_MODELS[3].src}" scale="${AR_MODELS[3].markerScale}" position="0 ${AR_MODELS[3].arenaMinY * parseFloat(AR_MODELS[3].markerScale)} 0" smooth-anim><a-circle class="bayangan-marker" radius="3.4" rotation="-90 0 0" position="0 -${AR_MODELS[3].arenaMinY + 0.01} 0"></a-circle></a-gltf-model></a-entity>
           </a-entity>
         </a-scene>
       `;
@@ -1917,6 +1927,8 @@
       document.querySelectorAll("#ar-container .ar-marker-model").forEach(el => {
         const base = parseFloat(AR_MODELS[+el.dataset.idx].markerScale) * markerUserScale;
         el.setAttribute("scale", `${base} ${base} ${base}`);
+        // Angkat objek sesuai skala agar dasar alas arena tetap duduk di bidang marker
+        el.setAttribute("position", `0 ${AR_MODELS[+el.dataset.idx].arenaMinY * base} 0`);
         el.setAttribute("rotation", `0 ${markerYawDeg} 0`);
       });
     }
