@@ -32,10 +32,17 @@
     .ar-btn { border: 1px solid rgba(148, 163, 184, .35); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; color: #fff; background: rgba(15, 23, 42, .85); }
     .ar-btn.gold { background: #f59e0b; border-color: #fde68a; color: #1f2937; }
     .ar-bottom { position: absolute; left: 12px; right: 12px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
-    .ar-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .ar-row .ar-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; font-size: 12px; }
-    .ar-row .ar-btn span { font-size: 20px; line-height: 1; }
-    .ar-hint { text-align: center; font-size: 12px; color: #e2e8f0; background: rgba(15, 23, 42, .7); border-radius: 10px; padding: 6px 10px; }
+    .ar-icon { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; flex: 0 0 auto; }
+    .media-bar { display: flex; justify-content: center; align-items: center; gap: 14px; }
+    .media-btn { width: 48px; height: 48px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; color: #f8fafc; background: rgba(15, 23, 42, .86); border: 1.5px solid rgba(255, 255, 255, .25); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+    .media-btn.utama { width: 56px; height: 56px; font-size: 22px; border: 2px solid #fbbf24; color: #fde047; }
+    .media-btn:active, .ar-btn:active { transform: scale(.95); }
+    .ar-hint { width: 100%; text-align: left; font-size: 12px; color: #e2e8f0; background: rgba(15, 23, 42, .8); border: 1px solid rgba(148, 163, 184, .3); border-radius: 12px; padding: 8px 12px; font-family: inherit; }
+    .ar-hint-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #fde68a; min-height: 26px; }
+    .ar-hint-head small { color: #cbd5e1; font-weight: 700; }
+    #ar-hint { display: block; margin-top: 4px; line-height: 1.45; }
+    .ar-hint.terlipat #ar-hint { display: none; }
+    #btn-next { width: 100%; min-height: 48px; font-size: 14px; }
   </style>
   <script type="importmap">
     {
@@ -72,16 +79,20 @@
   <!-- ===================== OVERLAY AR ===================== -->
   <div id="ar-overlay" class="hidden">
     <div class="ar-top">
-      <button type="button" class="ar-btn" id="btn-exit">✕ Keluar</button>
+      <button type="button" class="ar-btn ar-icon" id="btn-exit" title="Keluar" aria-label="Keluar dari AR">✕</button>
       <div class="ar-status" id="ar-status">Gerakkan HP pelan ke arah meja...</div>
+      <button type="button" class="ar-btn ar-icon" id="btn-replace" title="Taruh Ulang" aria-label="Taruh ulang objek">📍</button>
     </div>
     <div class="ar-bottom">
-      <div class="ar-hint" id="ar-hint">Tunggu lingkaran penanda muncul, lalu ketuk layar</div>
-      <div class="ar-row">
-        <button type="button" class="ar-btn" id="btn-anim"><span>🔄</span>Ulang Animasi</button>
-        <button type="button" class="ar-btn" id="btn-replace"><span>📍</span>Taruh Ulang</button>
-        <button type="button" class="ar-btn gold" id="btn-next"><span>🧊</span>Ganti Objek</button>
+      <div class="media-bar">
+        <button type="button" class="media-btn" id="btn-anim" title="Ulang dari awal" aria-label="Ulang animasi dari awal">⏮</button>
+        <button type="button" class="media-btn utama" id="btn-playpause" title="Jeda" aria-label="Jeda animasi">⏸</button>
       </div>
+      <button type="button" class="ar-hint" id="btn-hint" aria-expanded="true">
+        <span class="ar-hint-head"><span>💡 Panduan</span><small id="hint-chev">Sembunyikan ▾</small></span>
+        <span id="ar-hint">Tunggu lingkaran penanda muncul, lalu ketuk layar</span>
+      </button>
+      <button type="button" class="ar-btn gold" id="btn-next">🧊 Ganti Objek</button>
     </div>
   </div>
 
@@ -188,12 +199,27 @@
       mixer = new THREE.AnimationMixer(currentModel);
       actions = gltf.animations.map((clip) => mixer.clipAction(clip));
       actions.forEach((a) => a.reset().play());
+      setAnimJeda(false);
+      tandaiGantiObjek();
     }
 
+    // ⏯ jeda/lanjut & ⏮ ulang dari awal
+    let animJeda = false;
+    function setAnimJeda(jeda) {
+      animJeda = jeda;
+      const b = $("btn-playpause");
+      b.textContent = jeda ? "▶" : "⏸";
+      b.title = jeda ? "Putar" : "Jeda";
+      b.setAttribute("aria-label", jeda ? "Putar animasi" : "Jeda animasi");
+    }
     function ulangAnimasi() {
+      setAnimJeda(false);
       if (!mixer) return;
       mixer.stopAllAction();
       actions.forEach((a) => a.reset().play());
+    }
+    function tandaiGantiObjek() {
+      $("btn-next").textContent = `🧊 Ganti Objek • ${MODELS[activeIdx].name} ▸`;
     }
 
     // ---------------- Layar awal ----------------
@@ -201,9 +227,10 @@
       document.querySelectorAll(".model-pill").forEach((b) => b.classList.toggle("active", +b.dataset.idx === activeIdx));
     }
     document.querySelectorAll(".model-pill").forEach((b) => b.addEventListener("click", () => {
-      activeIdx = +b.dataset.idx; tandaiPilihan(); siapkanTombolMulai();
+      activeIdx = +b.dataset.idx; tandaiPilihan(); tandaiGantiObjek(); siapkanTombolMulai();
     }));
     tandaiPilihan();
+    tandaiGantiObjek();
 
     async function siapkanTombolMulai() {
       startBtn.disabled = true;
@@ -305,12 +332,20 @@
     }
 
     // Tombol overlay: cegah ketukan tombol ikut dianggap "taruh objek"
-    [ "btn-exit", "btn-replace", "btn-anim", "btn-next" ].forEach((id) => {
+    [ "btn-exit", "btn-replace", "btn-anim", "btn-playpause", "btn-hint", "btn-next" ].forEach((id) => {
       $(id).addEventListener("beforexrselect", (e) => e.preventDefault());
     });
     $("btn-exit").addEventListener("click", () => session && session.end());
     $("btn-replace").addEventListener("click", resetPenempatan);
     $("btn-anim").addEventListener("click", ulangAnimasi);
+    $("btn-playpause").addEventListener("click", () => setAnimJeda(!animJeda));
+    // Panduan bisa dilipat agar tidak menutupi objek
+    $("btn-hint").addEventListener("click", () => {
+      const lipat = !$("btn-hint").classList.contains("terlipat");
+      $("btn-hint").classList.toggle("terlipat", lipat);
+      $("btn-hint").setAttribute("aria-expanded", String(!lipat));
+      $("hint-chev").textContent = lipat ? "Tampilkan ▴" : "Sembunyikan ▾";
+    });
     $("btn-next").addEventListener("click", async () => {
       activeIdx = (activeIdx + 1) % MODELS.length;
       setStatus("Memuat " + MODELS[activeIdx].name + "...");
@@ -322,12 +357,12 @@
     let pinchStart = 0, scaleStart = 1, dragX = null, yawStart = 0;
     const jarak = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     overlay.addEventListener("touchstart", (e) => {
-      if (!placed) return;
+      if (!placed || e.target.closest("button")) { dragX = null; pinchStart = 0; return; }
       if (e.touches.length === 2) { pinchStart = jarak(e.touches); scaleStart = userScale; dragX = null; }
       else if (e.touches.length === 1) { dragX = e.touches[0].clientX; yawStart = spinner.rotation.y; }
     }, { passive: true });
     overlay.addEventListener("touchmove", (e) => {
-      if (!placed) return;
+      if (!placed || e.target.closest("button")) return;
       if (e.touches.length === 2 && pinchStart > 0) {
         userScale = THREE.MathUtils.clamp(scaleStart * jarak(e.touches) / pinchStart, 0.3, 4);
         spinner.scale.setScalar(userScale);
@@ -346,7 +381,7 @@
 
     renderer.setAnimationLoop((t, frame) => {
       const dt = clock.getDelta();
-      if (mixer) mixer.update(dt);
+      if (mixer && !animJeda) mixer.update(dt);
       if (frame && refSpace) {
         // 1) Cari permukaan datar (hanya bidang horizontal seperti meja/lantai)
         lastHit = null;
