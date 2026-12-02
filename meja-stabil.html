@@ -46,8 +46,8 @@
 
     /* ---------- Panduan scan meja (tampil sampai objek ditaruh) ---------- */
     #scan-guide { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; pointer-events: none; }
-    .scan-phone { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: geserHP 3.2s ease-in-out infinite; }
-    @keyframes geserHP { 0%, 100% { transform: translateX(-22px) rotate(-5deg); } 50% { transform: translateX(22px) rotate(5deg); } }
+    .scan-phone { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: geserHP 3s ease-in-out infinite; }
+    @keyframes geserHP { 0%, 100% { transform: translateX(-30px); } 50% { transform: translateX(30px); } }
     .scan-box { background: rgba(15, 23, 42, .85); border: 1.5px solid rgba(253, 230, 138, .6); border-radius: 14px; padding: 9px 14px; }
     #scan-text { font-size: 15px; font-weight: 900; color: #fde68a; }
     #scan-sub { font-size: 12px; color: #e2e8f0; margin-top: 3px; line-height: 1.4; }
@@ -79,7 +79,7 @@
     <div class="tips">
       <b>Cara pakai:</b><br />
       1. Taruh LKPD/buku bermotif di meja, pastikan ruangan terang.<br />
-      2. Tekan <b>Mulai AR</b>, lalu gerakkan HP pelan ke kiri-kanan sampai muncul <b>lingkaran hijau</b> di meja.<br />
+      2. Tekan <b>Mulai AR</b>, lalu geser HP pelan ke kiri-kanan (bukan diputar) sampai muncul <b>lingkaran hijau</b> di meja.<br />
       3. <b>Ketuk layar sekali</b> → objek dipaku di titik itu.<br />
       4. 🤏 Cubit = perbesar/perkecil • ☝️ Geser 1 jari = putar objek.
     </div>
@@ -98,8 +98,8 @@
     <div id="scan-guide" class="hidden" aria-live="polite">
       <div class="scan-phone">📱</div>
       <div class="scan-box">
-        <div id="scan-text">Gerakkan HP pelan ke kiri-kanan</div>
-        <div id="scan-sub">Arahkan kamera ke meja, HP miring ±45°</div>
+        <div id="scan-text">Geser HP pelan ke kiri-kanan</div>
+        <div id="scan-sub">HP miring ±45° ke arah meja, lalu geser (bukan diputar)</div>
       </div>
     </div>
     <div class="ar-bottom">
@@ -109,7 +109,7 @@
       </div>
       <button type="button" class="ar-hint" id="btn-hint" aria-expanded="true">
         <span class="ar-hint-head"><span>💡 Panduan</span><small id="hint-chev">Sembunyikan ▾</small></span>
-        <span id="ar-hint">Gerakkan HP pelan ke kiri-kanan sampai lingkaran hijau muncul, lalu ketuk layar</span>
+        <span id="ar-hint">Geser HP pelan ke kiri-kanan sampai lingkaran hijau muncul, lalu ketuk layar</span>
       </button>
       <button type="button" class="ar-btn gold" id="btn-next">🧊 Ganti Objek</button>
     </div>
@@ -300,11 +300,11 @@
       scanGuide.classList.toggle("hidden", state === "");
       scanGuide.classList.toggle("ketemu", state === "ketemu");
       if (state === "cari") {
-        $("scan-text").textContent = "Gerakkan HP pelan ke kiri-kanan";
-        $("scan-sub").textContent = "Arahkan kamera ke meja, HP miring ±45°";
+        $("scan-text").textContent = "Geser HP pelan ke kiri-kanan";
+        $("scan-sub").textContent = "HP miring ±45° ke arah meja, lalu geser (bukan diputar)";
         setStatus("🔍 Mencari bidang meja...");
       } else if (state === "cari-lama") {
-        $("scan-text").textContent = "Terus gerakkan HP pelan ↔";
+        $("scan-text").textContent = "Terus geser HP pelan ↔";
         $("scan-sub").textContent = "Tips: arahkan ke LKPD/buku bermotif, ruangan terang, jarak ±40 cm dari meja";
         setStatus("🔍 Mencari bidang meja...");
       } else if (state === "ketemu") {
@@ -346,7 +346,7 @@
       scanMulai = performance.now();
       scanState = "";
       setScan("cari");
-      hintEl.textContent = "Gerakkan HP pelan ke kiri-kanan sampai lingkaran hijau muncul, lalu ketuk layar";
+      hintEl.textContent = "Geser HP pelan ke kiri-kanan sampai lingkaran hijau muncul, lalu ketuk layar";
     }
 
     async function onSelect() {
