@@ -43,6 +43,18 @@
     #ar-hint { display: block; margin-top: 4px; line-height: 1.45; }
     .ar-hint.terlipat #ar-hint { display: none; }
     #btn-next { width: 100%; min-height: 48px; font-size: 14px; }
+
+    /* ---------- Panduan scan meja (tampil sampai objek ditaruh) ---------- */
+    #scan-guide { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); width: min(300px, calc(100% - 32px)); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; pointer-events: none; }
+    .scan-phone { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); animation: geserHP 1.6s ease-in-out infinite; }
+    @keyframes geserHP { 0%, 100% { transform: translateX(-34px) rotate(-8deg); } 50% { transform: translateX(34px) rotate(8deg); } }
+    .scan-box { background: rgba(15, 23, 42, .85); border: 1.5px solid rgba(253, 230, 138, .6); border-radius: 14px; padding: 9px 14px; }
+    #scan-text { font-size: 15px; font-weight: 900; color: #fde68a; }
+    #scan-sub { font-size: 12px; color: #e2e8f0; margin-top: 3px; line-height: 1.4; }
+    #scan-guide.ketemu .scan-phone { display: none; }
+    #scan-guide.ketemu .scan-box { border-color: #22c55e; background: rgba(20, 83, 45, .88); animation: denyut 1.1s ease-in-out infinite; }
+    #scan-guide.ketemu #scan-text { color: #bbf7d0; }
+    @keyframes denyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   </style>
   <script type="importmap">
     {
@@ -82,6 +94,13 @@
       <button type="button" class="ar-btn ar-icon" id="btn-exit" title="Keluar" aria-label="Keluar dari AR">✕</button>
       <div class="ar-status" id="ar-status">Gerakkan HP pelan ke arah meja...</div>
       <button type="button" class="ar-btn ar-icon" id="btn-replace" title="Taruh Ulang" aria-label="Taruh ulang objek">📍</button>
+    </div>
+    <div id="scan-guide" class="hidden" aria-live="polite">
+      <div class="scan-phone">📱</div>
+      <div class="scan-box">
+        <div id="scan-text">Gerakkan HP pelan ke kiri-kanan</div>
+        <div id="scan-sub">Arahkan kamera ke meja, HP miring ±45°</div>
+      </div>
     </div>
     <div class="ar-bottom">
       <div class="media-bar">
@@ -150,10 +169,15 @@
     scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
 
     // Penanda (reticle) di permukaan meja
+    // Hijau = bidang meja sudah ditemukan & siap ditaruh
     const reticle = new THREE.Mesh(
       new THREE.RingGeometry(0.06, 0.08, 40).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.9 })
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95 })
     );
+    reticle.add(new THREE.Mesh(
+      new THREE.CircleGeometry(0.012, 24).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95 })
+    ));
     reticle.matrixAutoUpdate = false;
     reticle.visible = false;
     scene.add(reticle);
@@ -263,7 +287,33 @@
     let yaw = 0;
     let trackingHilang = false;
 
-    function setStatus(text) { statusEl.textContent = text; }
+    function setStatus(text) { if (statusEl.textContent !== text) statusEl.textContent = text; }
+
+    // ---------------- Panduan scan meja ----------------
+    const scanGuide = $("scan-guide");
+    let scanMulai = 0;        // waktu mulai mencari meja (ms)
+    let scanState = "";       // "", "cari", "cari-lama", "ketemu"
+    function setScan(state) {
+      if (state === scanState) return;
+      const pertamaKetemu = state === "ketemu" && scanState !== "ketemu";
+      scanState = state;
+      scanGuide.classList.toggle("hidden", state === "");
+      scanGuide.classList.toggle("ketemu", state === "ketemu");
+      if (state === "cari") {
+        $("scan-text").textContent = "Gerakkan HP pelan ke kiri-kanan";
+        $("scan-sub").textContent = "Arahkan kamera ke meja, HP miring ±45°";
+        setStatus("🔍 Mencari bidang meja...");
+      } else if (state === "cari-lama") {
+        $("scan-text").textContent = "Terus gerakkan HP pelan ↔";
+        $("scan-sub").textContent = "Tips: arahkan ke LKPD/buku bermotif, ruangan terang, jarak ±40 cm dari meja";
+        setStatus("🔍 Mencari bidang meja...");
+      } else if (state === "ketemu") {
+        $("scan-text").textContent = "✅ Meja ditemukan!";
+        $("scan-sub").textContent = "Ketuk layar sekali untuk menaruh objek di lingkaran hijau";
+        setStatus("✅ Meja ditemukan → ketuk layar");
+        if (pertamaKetemu && navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+      }
+    }
 
     startBtn.addEventListener("click", async () => {
       try {
@@ -293,14 +343,17 @@
       if (anchor && anchor.delete) { try { anchor.delete(); } catch (e) {} }
       anchor = null; placed = false; fallbackMatrix = null;
       holder.visible = false;
-      setStatus("Gerakkan HP pelan ke arah meja...");
-      hintEl.textContent = "Tunggu lingkaran penanda muncul, lalu ketuk layar";
+      scanMulai = performance.now();
+      scanState = "";
+      setScan("cari");
+      hintEl.textContent = "Gerakkan HP pelan ke kiri-kanan sampai lingkaran hijau muncul, lalu ketuk layar";
     }
 
     async function onSelect() {
       if (placed || !lastHit) return;   // setelah dipaku, ketukan tidak memindahkan objek
       const hit = lastHit;
       placed = true;
+      setScan("");
       // Hadapkan objek ke arah pengguna saat ditaruh
       const camPos = new THREE.Vector3().setFromMatrixPosition(renderer.xr.getCamera().matrixWorld);
       const hitPos = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
@@ -324,6 +377,7 @@
     function onSessionEnd() {
       if (hitSource) { try { hitSource.cancel(); } catch (e) {} }
       hitSource = null; session = null; anchor = null; placed = false;
+      setScan("");
       kembaliKeAplikasi();
       overlay.classList.add("hidden");
       renderer.domElement.style.display = "none";
@@ -350,7 +404,8 @@
       activeIdx = (activeIdx + 1) % MODELS.length;
       setStatus("Memuat " + MODELS[activeIdx].name + "...");
       await pasangModel(activeIdx);
-      setStatus(placed ? "✔ " + MODELS[activeIdx].name + " dipaku di meja" : "Gerakkan HP pelan ke arah meja...");
+      if (placed) setStatus("✔ " + MODELS[activeIdx].name + " dipaku di meja");
+      else { const st = scanState; scanState = ""; setScan(st || "cari"); }
     });
 
     // ---------------- Gestur: cubit (zoom) & geser (putar) ----------------
@@ -395,7 +450,8 @@
             if (up.y > 0.85) { lastHit = h; break; }
           }
           reticle.visible = !!lastHit;
-          if (lastHit) { setStatus("Lingkaran muncul → ketuk layar untuk memaku objek"); }
+          if (lastHit) setScan("ketemu");
+          else setScan(performance.now() - scanMulai > 8000 ? "cari-lama" : "cari");
         } else {
           reticle.visible = false;
         }
