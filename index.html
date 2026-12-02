@@ -1801,6 +1801,23 @@
     // Array ini memetakan model M1..M4 ke indeks target di file .mind tersebut.
     const MARKER_TARGET_INDEX = [3, 2, 0, 1];
 
+    // PENGATURAN PELACAKAN MINDAR (anti getar)
+    // filterMinCF & filterBeta = filter One-Euro MindAR. Nilai bawaan (0.001 / 1000) hampir tanpa peredaman,
+    // sehingga objek bergetar. Nilai kecil = lebih halus/stabil, sedikit lebih lambat mengikuti gerak HP.
+    // warmupTolerance = berapa frame marker harus terlihat sebelum objek muncul (cegah muncul-hilang palsu).
+    // missTolerance = berapa frame marker boleh hilang sebelum objek disembunyikan (cegah kedip).
+    // Bisa dicoba di HP tanpa ubah kode lewat URL, mis.: index.html?mcf=0.0001&beta=0.01&miss=15&warm=5
+    const MINDAR_SETELAN = (function () {
+      const q = new URLSearchParams(location.search);
+      const angka = (k, bawaan) => { const v = parseFloat(q.get(k)); return isFinite(v) && v >= 0 ? v : bawaan; };
+      return {
+        filterMinCF: angka("mcf", 0.0001),
+        filterBeta: angka("beta", 0.001),
+        missTolerance: Math.round(angka("miss", 15)),
+        warmupTolerance: Math.round(angka("warm", 5))
+      };
+    })();
+
     // PERTANYAAN PEMANTIK (SCAFFOLDING) TANPA BOCORAN RUMUS
     const SCAFFOLDING_MARKER = [
       {
@@ -1892,9 +1909,9 @@
       container.innerHTML = `
         <a-scene
           embedded
-          mindar-image="imageTargetSrc: ./targets.mind?v=4; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: 0.001; filterBeta: 1000; missTolerance: 10; warmupTolerance: 3;"
+          mindar-image="imageTargetSrc: ./targets.mind?v=4; autoStart: true; uiLoading: yes; uiScanning: yes; filterMinCF: ${MINDAR_SETELAN.filterMinCF}; filterBeta: ${MINDAR_SETELAN.filterBeta}; missTolerance: ${MINDAR_SETELAN.missTolerance}; warmupTolerance: ${MINDAR_SETELAN.warmupTolerance}; maxTrack: 1;"
           color-space="sRGB"
-          renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true;"
+          renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; maxCanvasWidth: 1280; maxCanvasHeight: 1280;"
           xr-mode-ui="enabled: false"
           device-orientation-permission-ui="enabled: false">
 
