@@ -773,6 +773,80 @@
     .num-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.15); font-weight: 900; }
     .num-btn.draft-picked { border-color: var(--gold); color: var(--gold-text); background: rgba(245, 158, 11, 0.14); }
     .num-btn.done { background: var(--success); color: white; border-color: var(--success); }
+    .num-btn.empty { border-style: dashed; color: var(--muted); background: transparent; }
+    .num-btn.ragu { background: #f97316; color: white; border-color: #f97316; }
+    .num-btn.draft-picked { border-style: solid; }
+    .num-btn.active { box-shadow: 0 0 0 3px var(--primary); }
+    .grid-legend {
+      grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px;
+    }
+    .grid-legend .lg { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+    .lg-empty { border: 1.5px dashed var(--muted); }
+    .lg-ragu { background: #f97316; }
+    .lg-done { background: var(--success); }
+
+    .option-card.selected-ragu { border-color: #f97316; background-color: rgba(249, 115, 22, 0.14); font-weight: 600; }
+    .option-card.selected-ragu .option-indicator { border-color: #f97316; background: #f97316; color: white; }
+
+    .status-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .status-locked { color: var(--success); background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.5); }
+    .status-ragu { color: white; background: #f97316; }
+    .status-picked { color: var(--primary); background: rgba(79, 70, 229, 0.14); border: 1px solid rgba(79, 70, 229, 0.45); }
+    .status-empty { color: var(--muted); border: 1px dashed var(--border); }
+
+    .ragu-toggle {
+      flex: 0 0 auto; position: relative;
+      display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 12px;
+      border: 1.5px solid #f97316; background: var(--surface); cursor: pointer; color: var(--text);
+      font-weight: 800; font-size: 13.5px; user-select: none; white-space: nowrap;
+    }
+    .ragu-toggle.hidden { display: none !important; }
+    .ragu-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .ragu-box {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid #f97316; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: white; font-size: 14px;
+    }
+    .ragu-toggle.checked { border-color: #f97316; background: rgba(249, 115, 22, 0.14); color: #f97316; }
+    .ragu-toggle.checked .ragu-box { background: #f97316; }
+    .ragu-toggle.checked .ragu-box::after { content: "✓"; font-weight: 900; }
+    .ragu-toggle.disabled { opacity: 0.5; cursor: not-allowed; }
+    #btn-next { line-height: 1.2; }
+    .ragu-hint { margin-top: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .undo-lock-bar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 150;
+      width: calc(100% - 32px); max-width: 460px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px 14px 16px; border-radius: 14px; overflow: hidden;
+      background: #0f172a; color: #f8fafc; border: 1px solid rgba(16, 185, 129, 0.6);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); font-size: 13.5px; font-weight: 700;
+    }
+    .undo-lock-btn {
+      flex-shrink: 0; padding: 8px 14px; border-radius: 10px; border: 1.5px solid #fbbf24;
+      background: transparent; color: #fbbf24; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+    .undo-lock-progress {
+      position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #10b981;
+      transform-origin: left center;
+    }
+    @keyframes undoCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    .review-counts { display: flex; gap: 8px; margin-bottom: 14px; }
+    .review-counts .rc { flex: 1; padding: 10px 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; }
+    .review-counts .rc b { font-size: 20px; }
+    .rc-done { background: rgba(16, 185, 129, 0.14); color: var(--success); }
+    .rc-ragu { background: rgba(249, 115, 22, 0.14); color: #f97316; }
+    .rc-empty { border: 1.5px dashed var(--border); color: var(--muted); }
+    .review-sec { text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .review-sec-ragu { border-color: #f97316; background: rgba(249, 115, 22, 0.08); }
+    .review-sec-title { font-weight: 900; font-size: 13px; margin-bottom: 4px; }
+    .review-sec-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .num-chip { padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .chip-ragu { background: #f97316; color: white; border: 1.5px solid #f97316; }
+    .chip-empty { background: transparent; color: var(--text); border: 1.5px dashed var(--muted); }
+    .review-submit-note { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
 
     .lock-action-container { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
     .btn-lock-answer {
@@ -794,7 +868,7 @@
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--bottom-bar-bg); backdrop-filter: blur(10px);
-      padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; z-index: 100;
+      padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; z-index: 100;
     }
 
     /* ===================================================================== */
@@ -1294,15 +1368,17 @@
 
     <!-- 4. PEMERIKSAAN AKHIR SEBELUM KIRIM FINAL -->
     <div id="screen-review" class="card hidden" style="text-align:center; padding:22px 18px;">
-      <h3 style="color:var(--gold-text); margin-top:0;">Pemeriksaan Akhir Jawaban</h3>
+      <h3 style="color:var(--gold-text); margin-top:0;">Ringkasan Jawaban</h3>
       <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
         Hanya soal berstatus <b style="color:var(--success);">Hijau (Terkunci)</b> yang dihitung ke nilai akhir.
       </p>
-      <div id="unlocked-warning-box" class="hidden" style="background:rgba(245,158,11,0.15); border:1px solid var(--warning); color:var(--gold-text); padding:10px; border-radius:10px; font-size:12px; margin-bottom:14px; font-weight:700;"></div>
-      <div id="review-grid-container" class="number-grid" style="margin-bottom:22px;"></div>
+      <div id="review-counts" class="review-counts"></div>
+      <div id="review-ragu-box" class="review-sec review-sec-ragu hidden"></div>
+      <div id="review-kosong-box" class="review-sec hidden"></div>
+      <div id="review-submit-note" class="review-submit-note hidden"></div>
       <div style="display:flex; gap:10px;">
         <button type="button" class="btn btn-secondary" onclick="kembaliKeUjian()">Kembali</button>
-        <button type="button" class="btn btn-success" id="btn-submit-final" onclick="konfirmasiKirimFinal()">Kirim Jawaban Final</button>
+        <button type="button" class="btn btn-success" id="btn-submit-final" onclick="konfirmasiKirimFinal()">Selesai</button>
       </div>
     </div>
 
@@ -1578,7 +1654,19 @@
   <!-- BOTTOM BAR NAVIGASI SOAL -->
   <div id="bottom-bar" class="bottom-bar hidden">
     <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevSoal()">Prev</button>
+    <label id="ragu-bar" class="ragu-toggle disabled" title="Centang jika masih ragu; jawaban tidak dikirim">
+      <input type="checkbox" id="chk-ragu" disabled onchange="toggleRagu(this.checked)" />
+      <span class="ragu-box"></span>
+      <span>Ragu-ragu</span>
+    </label>
     <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSoal()">Next</button>
+  </div>
+
+  <!-- BAR "BATALKAN" 3 DETIK SETELAH JAWABAN DIKUNCI -->
+  <div id="undo-lock-bar" class="undo-lock-bar hidden" role="status" aria-live="polite">
+    <span id="undo-lock-text">🔒 Jawaban dikunci</span>
+    <button type="button" class="undo-lock-btn" onclick="batalkanKunci()">Batalkan</button>
+    <div id="undo-lock-progress" class="undo-lock-progress"></div>
   </div>
 
   <script>
@@ -2213,6 +2301,11 @@
           currentIndex = 0;
           lockedAnswers = new Array(listQuestions.length).fill(null);
           tempSelected = new Array(listQuestions.length).fill(null);
+          raguFlags = new Array(listQuestions.length).fill(false);
+          if (pendingLock) clearTimeout(pendingLock.timer);
+          pendingLock = null;
+          isFromSummary = false;
+          sembunyikanBarBatalkan();
           isQuizSubmitted = false;
           lastKnownTierLevel = -1;
 
@@ -2371,21 +2464,50 @@
       }).join("");
     }
 
+    // -------------------------------------------------------------------------
+    // ALUR JAWABAN GAYA ANBK: pilih opsi -> (opsional) centang Ragu-ragu ->
+    // jawaban dikunci otomatis saat siswa PINDAH soal (Next/Prev/nomor),
+    // dengan jeda 5 detik "Batalkan" sebelum dikirim ke server.
+    // Hanya jawaban terkunci yang dikirim, sehingga rank tidak bisa diintip.
+    // -------------------------------------------------------------------------
+    const JEDA_BATALKAN_MS = 5000;
+    let raguFlags = [];
+    let pendingLock = null;      // { index, huruf, timer, fromSummary }
+    let isFromSummary = false;   // soal dibuka dari layar ringkasan akhir
+    let syncSeq = 0;
+    let lastSyncPromise = Promise.resolve();
+
+    function sudahTerkunci(i) { return lockedAnswers[i] !== null && lockedAnswers[i] !== undefined; }
+    function sedangMenungguKunci(i) { return !!pendingLock && pendingLock.index === i; }
+
+    // Status satu nomor: "locked" | "ragu" | "picked" | "empty"
+    function statusSoal(i) {
+      if (sudahTerkunci(i) || sedangMenungguKunci(i)) return "locked";
+      if (tempSelected[i] && raguFlags[i]) return "ragu";
+      if (tempSelected[i]) return "picked";
+      return "empty";
+    }
+
     function renderSoal(index) {
+      // Membuka soal yang sedang dalam jeda Batalkan berarti jawabannya sudah final.
+      if (sedangMenungguKunci(index)) komitKunciTertunda();
+
       currentIndex = index;
       const q = listQuestions[index];
-      const isLocked = isQuizSubmitted || (lockedAnswers[index] !== null && lockedAnswers[index] !== undefined);
+      const isLocked = isQuizSubmitted || sudahTerkunci(index);
 
       document.getElementById("disp-no").innerText = `SOAL ${index + 1}`;
       document.getElementById("disp-progress").innerText = `Soal ${index + 1} dari ${listQuestions.length}`;
 
       const badge = document.getElementById("disp-lock-badge");
       if (isLocked) {
-        badge.innerHTML = `<span style="color:var(--success);">🔒 TERKUNCI</span>`;
+        badge.innerHTML = `<span class="status-pill status-locked">🔒 Terkunci</span>`;
+      } else if (tempSelected[index] && raguFlags[index]) {
+        badge.innerHTML = `<span class="status-pill status-ragu">Ragu-ragu</span>`;
       } else if (tempSelected[index]) {
-        badge.innerHTML = `<span style="color:var(--gold-text);">⏳ BELUM DIKUNCI</span>`;
+        badge.innerHTML = `<span class="status-pill status-picked">Dipilih</span>`;
       } else {
-        badge.innerHTML = `<span style="color:var(--muted);">BELUM DIJAWAB</span>`;
+        badge.innerHTML = `<span class="status-pill status-empty">Belum dijawab</span>`;
       }
 
       let htmlSoal = `<div>${q.pertanyaan}</div>`;
@@ -2401,6 +2523,7 @@
         { huruf: "D", teks: q.opsiD }
       ];
       const activeChoice = isLocked ? lockedAnswers[index] : tempSelected[index];
+      const isRagu = !isLocked && !!raguFlags[index];
 
       let htmlOpts = "";
       opsis.forEach(op => {
@@ -2419,8 +2542,8 @@
           }
         } else if (isLocked) {
           cls = (activeChoice === op.huruf) ? "selected-locked locked" : "locked";
-        } else {
-          cls = (activeChoice === op.huruf) ? "selected-temp" : "";
+        } else if (activeChoice === op.huruf) {
+          cls = isRagu ? "selected-ragu" : "selected-temp";
         }
 
         const clickAttr = isLocked ? "" : `onclick="pilihOpsiSementara('${op.huruf}')"`;
@@ -2434,74 +2557,181 @@
       document.getElementById("disp-options").innerHTML = htmlOpts;
 
       const lockArea = document.getElementById("lock-action-area");
-      if (isLocked) {
-        lockArea.innerHTML = `<div class="locked-status-pill">✅ Jawaban (${activeChoice || "Kosong"}) Telah Dikunci</div>`;
-      } else if (tempSelected[index]) {
-        lockArea.innerHTML = `<button type="button" class="btn-lock-answer" onclick="kunciJawabanSoalIni()">🔒 KUNCI &amp; KIRIM JAWABAN (${tempSelected[index]})</button>`;
+      if (isQuizSubmitted) {
+        lockArea.innerHTML = activeChoice
+          ? `<div class="locked-status-pill">Jawaban Anda: ${activeChoice}</div>`
+          : `<div class="locked-status-pill" style="color:var(--muted); background:var(--surface); border-color:var(--border);">Tidak dijawab</div>`;
+      } else if (isLocked) {
+        lockArea.innerHTML = `<div class="locked-status-pill">🔒 Jawaban ${activeChoice} terkunci dan sudah dikirim. Tidak bisa diubah.</div>`;
       } else {
-        lockArea.innerHTML = `<button type="button" class="btn-lock-answer" disabled>🔒 Pilih Opsi Dahulu Untuk Mengunci Jawaban</button>`;
+        const adaJawaban = !!tempSelected[index];
+        let hint;
+        if (!adaJawaban) hint = "Ketuk salah satu opsi untuk memilih jawaban.";
+        else if (isRagu) hint = "🟠 Jawaban <b>tidak dikirim</b> selama <b>Ragu-ragu</b> dicentang. Hapus centang (tombol di bawah) untuk mengunci.";
+        else hint = `Jawaban <b>${tempSelected[index]}</b> akan <b>dikunci</b> saat kamu pindah soal. Masih ragu? Centang <b>Ragu-ragu</b> di bawah dulu.`;
+        lockArea.innerHTML = `<div class="ragu-hint">${hint}</div>`;
       }
 
-      document.getElementById("btn-prev").disabled = (index === 0);
+      perbaruiTombolNavigasi();
+      updateNavGridStatus();
+      if (window.MathJax && typeof MathJax.typesetPromise === "function") MathJax.typesetPromise().catch(() => {});
+    }
+
+    function perbaruiTombolNavigasi() {
+      const index = currentIndex;
+      const btnPrev = document.getElementById("btn-prev");
       const btnNext = document.getElementById("btn-next");
+      btnPrev.disabled = (index === 0);
+
+      // Tombol Ragu-ragu di bar bawah (selalu terlihat tanpa scroll)
+      const raguBtn = document.getElementById("ragu-bar");
+      const chk = document.getElementById("chk-ragu");
+      if (isQuizSubmitted || sudahTerkunci(index)) {
+        raguBtn.classList.add("hidden");
+      } else {
+        const adaJawaban = !!tempSelected[index];
+        const isRagu = adaJawaban && !!raguFlags[index];
+        raguBtn.classList.remove("hidden");
+        raguBtn.classList.toggle("checked", isRagu);
+        raguBtn.classList.toggle("disabled", !adaJawaban);
+        chk.checked = isRagu;
+        chk.disabled = !adaJawaban;
+      }
+
+      if (isQuizSubmitted) {
+        btnNext.innerText = (index === listQuestions.length - 1) ? "Ke Kartu Hasil" : "Next";
+        btnNext.className = (index === listQuestions.length - 1) ? "btn btn-success" : "btn btn-primary";
+        return;
+      }
+      if (isFromSummary) {
+        const akanKunci = !sudahTerkunci(index) && tempSelected[index] && !raguFlags[index];
+        btnNext.innerText = akanKunci ? "🔒 Kunci & kembali ke ringkasan" : "Kembali ke ringkasan";
+        btnNext.className = akanKunci ? "btn btn-success" : "btn btn-gold";
+        return;
+      }
       if (index === listQuestions.length - 1) {
-        btnNext.innerText = isQuizSubmitted ? "Ke Kartu Hasil" : "Cek & Kirim Final";
+        btnNext.innerText = "Selesai";
         btnNext.className = "btn btn-success";
       } else {
         btnNext.innerText = "Next";
         btnNext.className = "btn btn-primary";
       }
-
-      updateNavGridStatus();
-      if (window.MathJax) MathJax.typesetPromise().catch(() => {});
     }
 
     function pilihOpsiSementara(huruf) {
-      if (isQuizSubmitted || lockedAnswers[currentIndex] !== null) return;
+      if (isQuizSubmitted || sudahTerkunci(currentIndex)) return;
+      // Siswa sudah mulai mengerjakan soal lain: jawaban yang menunggu langsung dikirim.
+      if (pendingLock && pendingLock.index !== currentIndex) komitKunciTertunda();
       tempSelected[currentIndex] = huruf;
       renderSoal(currentIndex);
     }
 
-    async function kunciJawabanSoalIni() {
-      if (isQuizSubmitted || lockedAnswers[currentIndex] !== null) return;
-      const chosen = tempSelected[currentIndex];
-      if (!chosen) return;
-
-      lockedAnswers[currentIndex] = chosen;
-      playLockClickSound();
+    function toggleRagu(checked) {
+      if (isQuizSubmitted || sudahTerkunci(currentIndex) || !tempSelected[currentIndex]) return;
+      raguFlags[currentIndex] = !!checked;
       renderSoal(currentIndex);
-      perbaruiKartuBadgeSiswa(true);
+    }
 
+    // Dipanggil setiap kali siswa meninggalkan soal (Next, Prev, nomor, Selesai).
+    function tinggalkanSoalSaatIni() {
+      if (isQuizSubmitted) return;
+      const i = currentIndex;
+      if (sudahTerkunci(i) || sedangMenungguKunci(i)) return;
+      if (tempSelected[i] && !raguFlags[i]) mulaiKunciTertunda(i);
+    }
+
+    function mulaiKunciTertunda(i) {
+      if (pendingLock) komitKunciTertunda();
+      pendingLock = {
+        index: i,
+        huruf: tempSelected[i],
+        fromSummary: isFromSummary,
+        timer: setTimeout(komitKunciTertunda, JEDA_BATALKAN_MS)
+      };
+      playLockClickSound();
+      const bar = document.getElementById("undo-lock-bar");
+      document.getElementById("undo-lock-text").innerHTML = `🔒 Jawaban no. ${i + 1} (${pendingLock.huruf}) dikunci`;
+      const prog = document.getElementById("undo-lock-progress");
+      prog.style.animation = "none";
+      void prog.offsetWidth;
+      prog.style.animation = `undoCountdown ${JEDA_BATALKAN_MS}ms linear forwards`;
+      bar.classList.remove("hidden");
+    }
+
+    function sembunyikanBarBatalkan() {
+      document.getElementById("undo-lock-bar").classList.add("hidden");
+    }
+
+    // Jawaban benar-benar final: masuk hitungan skor & dikirim ke server (live leaderboard).
+    function komitKunciTertunda(opts) {
+      if (!pendingLock) return;
+      const p = pendingLock;
+      pendingLock = null;
+      clearTimeout(p.timer);
+      sembunyikanBarBatalkan();
+      if (isQuizSubmitted || sudahTerkunci(p.index)) return;
+
+      lockedAnswers[p.index] = p.huruf;
+      raguFlags[p.index] = false;
+      perbaruiKartuBadgeSiswa(true);
+      updateNavGridStatus();
+      if (!document.getElementById("screen-review").classList.contains("hidden")) bukaHalamanReview(true);
+      if (!(opts && opts.tanpaSync)) kirimProgresLive();
+    }
+
+    function batalkanKunci() {
+      if (!pendingLock) return;
+      const p = pendingLock;
+      pendingLock = null;
+      clearTimeout(p.timer);
+      sembunyikanBarBatalkan();
+      // Kembali ke soal tadi; pilihan tetap tertanda dan tidak ada yang dikirim.
+      isFromSummary = p.fromSummary;
+      tampilkanLayarUjian();
+      renderSoal(p.index);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function kirimProgresLive() {
       const stat = hitungSkorLokal();
       const tier = getTierInfoClient(stat.skor);
-      try {
-        const res = await fetch(GAS_API_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "syncProgress",
-            nama: studentInfo.nama,
-            absen: studentInfo.absen,
-            kelas: studentInfo.kelas,
-            skor: stat.skor,
-            benar: stat.benar,
-            salah: stat.salah,
-            total: listQuestions.length,
-            terkunci: stat.terkunci,
-            tierName: tier.name,
-            status: "LIVE"
-          })
-        });
-        const json = await res.json();
-        if (json.status === "success" && json.data && json.data.leaderboard) {
-          globalLeaderboardCache = json.data.leaderboard;
-          renderLiveLeaderboardSiswa();
-        }
-      } catch (e) {}
+      const seq = ++syncSeq;
+      lastSyncPromise = (async () => {
+        try {
+          const res = await fetch(GAS_API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "syncProgress",
+              nama: studentInfo.nama,
+              absen: studentInfo.absen,
+              kelas: studentInfo.kelas,
+              skor: stat.skor,
+              benar: stat.benar,
+              salah: stat.salah,
+              total: listQuestions.length,
+              terkunci: stat.terkunci,
+              tierName: tier.name,
+              status: "LIVE"
+            })
+          });
+          const json = await res.json();
+          if (seq === syncSeq && !isQuizSubmitted && json.status === "success" && json.data && json.data.leaderboard) {
+            globalLeaderboardCache = json.data.leaderboard;
+            renderLiveLeaderboardSiswa();
+          }
+        } catch (e) {}
+      })();
+      return lastSyncPromise;
     }
 
     function initGridNav() {
       const container = document.getElementById("grid-container");
-      container.innerHTML = listQuestions.map((_, i) => `<div id="num-btn-${i}" class="num-btn" onclick="jumpToSoal(${i})">${i + 1}</div>`).join("");
+      container.innerHTML = listQuestions.map((_, i) => `<div id="num-btn-${i}" class="num-btn" onclick="jumpToSoal(${i})">${i + 1}</div>`).join("")
+        + `<div class="grid-legend">
+             <span><i class="lg lg-empty"></i>Belum dikerjakan</span>
+             <span><i class="lg lg-ragu"></i>Ragu-ragu</span>
+             <span><i class="lg lg-done"></i>Terkunci</span>
+           </div>`;
     }
 
     function updateNavGridStatus() {
@@ -2509,63 +2739,120 @@
         const btn = document.getElementById(`num-btn-${i}`);
         if (!btn) return;
         btn.className = "num-btn";
+        const st = statusSoal(i);
+        if (st === "locked") btn.classList.add("done");
+        else if (st === "ragu") btn.classList.add("ragu");
+        else if (st === "picked") btn.classList.add("draft-picked");
+        else btn.classList.add("empty");
         if (i === currentIndex) btn.classList.add("active");
-        else if (lockedAnswers[i] !== null) btn.classList.add("done");
-        else if (tempSelected[i] !== null) btn.classList.add("draft-picked");
       });
     }
 
-    function toggleGrid() { document.getElementById("grid-container").classList.toggle("hidden"); }
-    function jumpToSoal(i) { renderSoal(i); document.getElementById("grid-container").classList.add("hidden"); }
-    function prevSoal() { if (currentIndex > 0) renderSoal(currentIndex - 1); }
-    function nextSoal() {
-      if (currentIndex < listQuestions.length - 1) {
-        renderSoal(currentIndex + 1);
-      } else if (isQuizSubmitted) {
-        kembaliKeKartuHasil();
-      } else {
-        bukaHalamanReview();
-      }
+    function pindahKeSoal(i) {
+      if (i === currentIndex && !isFromSummary) return;
+      tinggalkanSoalSaatIni();
+      isFromSummary = false;
+      renderSoal(i);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function bukaHalamanReview() {
+    function toggleGrid() { document.getElementById("grid-container").classList.toggle("hidden"); }
+    function jumpToSoal(i) { document.getElementById("grid-container").classList.add("hidden"); pindahKeSoal(i); }
+    function prevSoal() { if (currentIndex > 0) pindahKeSoal(currentIndex - 1); }
+    function nextSoal() {
+      if (isQuizSubmitted) {
+        if (currentIndex < listQuestions.length - 1) renderSoal(currentIndex + 1);
+        else kembaliKeKartuHasil();
+        return;
+      }
+      if (isFromSummary || currentIndex === listQuestions.length - 1) {
+        tinggalkanSoalSaatIni();
+        isFromSummary = false;
+        bukaHalamanReview();
+        return;
+      }
+      pindahKeSoal(currentIndex + 1);
+    }
+
+    function bukaHalamanReview(tanpaScroll) {
       sembunyikanSemuaLayar();
       document.getElementById("screen-review").classList.remove("hidden");
-      const container = document.getElementById("review-grid-container");
-      let unlockedCount = 0;
 
-      container.innerHTML = listQuestions.map((_, i) => {
-        let cls = "num-btn";
-        if (lockedAnswers[i] !== null) cls += " done";
-        else {
-          unlockedCount++;
-          if (tempSelected[i] !== null) cls += " draft-picked";
-        }
-        return `<div class="${cls}" onclick="kembaliKeSoalNomor(${i})">${i + 1}</div>`;
-      }).join("");
+      const terkunci = [], ragu = [], kosong = [];
+      listQuestions.forEach((_, i) => {
+        const st = statusSoal(i);
+        if (st === "locked") terkunci.push(i);
+        else if (st === "ragu") ragu.push(i);
+        else kosong.push(i); // "picked" tidak mungkin terjadi di sini (sudah dikunci saat pindah)
+      });
 
-      const warn = document.getElementById("unlocked-warning-box");
-      if (unlockedCount > 0) {
-        warn.classList.remove("hidden");
-        warn.innerText = `⚠️ Masih ada ${unlockedCount} soal belum dikunci! Klik nomor yang belum hijau untuk mengunci jawaban.`;
+      document.getElementById("review-counts").innerHTML = `
+        <div class="rc rc-done"><b>${terkunci.length}</b><span>Terkunci</span></div>
+        <div class="rc rc-ragu"><b>${ragu.length}</b><span>Ragu-ragu</span></div>
+        <div class="rc rc-empty"><b>${kosong.length}</b><span>Belum dikerjakan</span></div>
+      `;
+
+      const tombol = (arr, cls) => arr.map(i => `<button type="button" class="num-chip ${cls}" onclick="kembaliKeSoalNomor(${i})">No. ${i + 1}</button>`).join("");
+
+      const raguBox = document.getElementById("review-ragu-box");
+      if (ragu.length) {
+        raguBox.classList.remove("hidden");
+        raguBox.innerHTML = `
+          <div class="review-sec-title" style="color:var(--gold-text);">⚠️ Masih ragu-ragu (belum dikirim)</div>
+          <div class="review-sec-desc">Ketuk nomornya, hapus centang <b>Ragu-ragu</b>, lalu tekan <b>Kunci &amp; kembali ke ringkasan</b>.</div>
+          <div class="chip-row">${tombol(ragu, "chip-ragu")}</div>`;
       } else {
-        warn.classList.add("hidden");
+        raguBox.classList.add("hidden");
       }
+
+      const kosongBox = document.getElementById("review-kosong-box");
+      if (kosong.length) {
+        kosongBox.classList.remove("hidden");
+        kosongBox.innerHTML = `
+          <div class="review-sec-title">Belum dikerjakan</div>
+          <div class="review-sec-desc">Soal yang tidak dijawab dianggap salah.</div>
+          <div class="chip-row">${tombol(kosong, "chip-empty")}</div>`;
+      } else {
+        kosongBox.classList.add("hidden");
+      }
+
+      const btn = document.getElementById("btn-submit-final");
+      const note = document.getElementById("review-submit-note");
+      btn.disabled = ragu.length > 0;
+      if (ragu.length > 0) {
+        note.innerHTML = `Tombol <b>Selesai</b> aktif setelah tidak ada soal Ragu-ragu.`;
+        note.classList.remove("hidden");
+      } else if (kosong.length === 0) {
+        note.innerHTML = `✅ Semua soal sudah terkunci.`;
+        note.classList.remove("hidden");
+      } else {
+        note.classList.add("hidden");
+      }
+      if (!tanpaScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function kembaliKeUjian() {
+    function tampilkanLayarUjian() {
       sembunyikanSemuaLayar();
       document.getElementById("screen-exam").classList.remove("hidden");
       document.getElementById("bottom-bar").classList.remove("hidden");
     }
 
+    function kembaliKeUjian() {
+      isFromSummary = false;
+      tampilkanLayarUjian();
+      renderSoal(currentIndex);
+    }
+
     function kembaliKeSoalNomor(i) {
-      kembaliKeUjian();
+      isFromSummary = true;
+      tampilkanLayarUjian();
       renderSoal(i);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function konfirmasiKeluarKuis() {
       if (confirm("Keluar dari kuis dan kembali ke beranda?")) {
+        komitKunciTertunda();
         kembaliKeBeranda();
       }
     }
@@ -2574,19 +2861,30 @@
     // 6. KIRIM JAWABAN FINAL & BATTLE RESULT CARD
     // =========================================================================
     async function konfirmasiKirimFinal() {
-      const unlocked = lockedAnswers.filter(a => a === null).length;
-      const pesan = unlocked > 0
-        ? `PERHATIAN: Masih ada ${unlocked} soal yang BELUM DIKUNCI (dianggap salah).\n\nTetap kirim jawaban final sekarang?`
-        : "Yakin ingin mengirim jawaban final dan melihat hasil akhir?";
+      if (raguFlags.some((r, i) => r && tempSelected[i] && !sudahTerkunci(i) && !sedangMenungguKunci(i))) {
+        bukaHalamanReview();
+        return;
+      }
+      const belum = listQuestions.map((_, i) => i).filter(i => !sudahTerkunci(i) && !sedangMenungguKunci(i));
+      const pesan = belum.length > 0
+        ? `PERHATIAN: Soal no. ${belum.map(i => i + 1).join(", ")} BELUM DIKERJAKAN (dianggap salah).\n\nTetap selesai dan kirim hasil akhir sekarang?`
+        : "Yakin ingin menyelesaikan kuis dan melihat hasil akhir?";
       if (!confirm(pesan)) return;
+
+      // Jawaban yang masih dalam jeda Batalkan langsung difinalkan (ikut terkirim di status FINAL).
+      komitKunciTertunda({ tanpaSync: true });
 
       const btn = document.getElementById("btn-submit-final");
       btn.disabled = true;
       btn.innerText = "Mengirim Hasil...";
 
+      // Pastikan kiriman LIVE sebelumnya selesai dulu agar tidak menimpa status FINAL.
+      try { await lastSyncPromise; } catch (e) {}
+
       const stat = hitungSkorLokal();
       const tier = getTierInfoClient(stat.skor);
       isQuizSubmitted = true;
+      isFromSummary = false;
 
       try {
         const res = await fetch(GAS_API_URL, {
@@ -2612,7 +2910,7 @@
       } catch (e) {}
 
       btn.disabled = false;
-      btn.innerText = "Kirim Jawaban Final";
+      btn.innerText = "Selesai";
 
       const logoMini = tier.logo ? `<img src="${tier.logo}" style="width:16px; height:16px; object-fit:contain; vertical-align:middle; margin-right:4px;">` : "";
       document.getElementById("submitted-stats-summary").innerHTML =
