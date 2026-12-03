@@ -796,10 +796,12 @@
     .status-empty { color: var(--muted); border: 1px dashed var(--border); }
 
     .ragu-toggle {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
-      border: 1.5px solid var(--border); background: var(--surface); cursor: pointer;
-      font-weight: 800; font-size: 14px; user-select: none;
+      flex: 0 0 auto; position: relative;
+      display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 12px;
+      border: 1.5px solid #f97316; background: var(--surface); cursor: pointer; color: var(--text);
+      font-weight: 800; font-size: 13.5px; user-select: none; white-space: nowrap;
     }
+    .ragu-toggle.hidden { display: none !important; }
     .ragu-toggle input { position: absolute; opacity: 0; pointer-events: none; }
     .ragu-box {
       width: 22px; height: 22px; border-radius: 6px; border: 2px solid #f97316; flex-shrink: 0;
@@ -809,7 +811,8 @@
     .ragu-toggle.checked .ragu-box { background: #f97316; }
     .ragu-toggle.checked .ragu-box::after { content: "✓"; font-weight: 900; }
     .ragu-toggle.disabled { opacity: 0.5; cursor: not-allowed; }
-    .ragu-hint { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    #btn-next { line-height: 1.2; }
+    .ragu-hint { margin-top: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 
     .undo-lock-bar {
       position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 150;
@@ -865,7 +868,7 @@
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--bottom-bar-bg); backdrop-filter: blur(10px);
-      padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; z-index: 100;
+      padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; z-index: 100;
     }
 
     /* ===================================================================== */
@@ -1651,6 +1654,11 @@
   <!-- BOTTOM BAR NAVIGASI SOAL -->
   <div id="bottom-bar" class="bottom-bar hidden">
     <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevSoal()">Prev</button>
+    <label id="ragu-bar" class="ragu-toggle disabled" title="Centang jika masih ragu; jawaban tidak dikirim">
+      <input type="checkbox" id="chk-ragu" disabled onchange="toggleRagu(this.checked)" />
+      <span class="ragu-box"></span>
+      <span>Ragu-ragu</span>
+    </label>
     <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSoal()">Next</button>
   </div>
 
@@ -2459,10 +2467,10 @@
     // -------------------------------------------------------------------------
     // ALUR JAWABAN GAYA ANBK: pilih opsi -> (opsional) centang Ragu-ragu ->
     // jawaban dikunci otomatis saat siswa PINDAH soal (Next/Prev/nomor),
-    // dengan jeda 3 detik "Batalkan" sebelum dikirim ke server.
+    // dengan jeda 5 detik "Batalkan" sebelum dikirim ke server.
     // Hanya jawaban terkunci yang dikirim, sehingga rank tidak bisa diintip.
     // -------------------------------------------------------------------------
-    const JEDA_BATALKAN_MS = 3000;
+    const JEDA_BATALKAN_MS = 5000;
     let raguFlags = [];
     let pendingLock = null;      // { index, huruf, timer, fromSummary }
     let isFromSummary = false;   // soal dibuka dari layar ringkasan akhir
@@ -2559,16 +2567,9 @@
         const adaJawaban = !!tempSelected[index];
         let hint;
         if (!adaJawaban) hint = "Ketuk salah satu opsi untuk memilih jawaban.";
-        else if (isRagu) hint = "Jawaban <b>tidak dikirim</b> selama Ragu-ragu dicentang. Hapus centang untuk mengunci.";
-        else hint = `Jawaban <b>${tempSelected[index]}</b> akan <b>dikunci</b> saat kamu pindah soal. Masih ragu? Centang Ragu-ragu dulu.`;
-        lockArea.innerHTML = `
-          <label class="ragu-toggle ${isRagu ? "checked" : ""} ${adaJawaban ? "" : "disabled"}">
-            <input type="checkbox" id="chk-ragu" ${isRagu ? "checked" : ""} ${adaJawaban ? "" : "disabled"} onchange="toggleRagu(this.checked)" />
-            <span class="ragu-box"></span>
-            <span>Ragu-ragu</span>
-          </label>
-          <div class="ragu-hint">${hint}</div>
-        `;
+        else if (isRagu) hint = "🟠 Jawaban <b>tidak dikirim</b> selama <b>Ragu-ragu</b> dicentang. Hapus centang (tombol di bawah) untuk mengunci.";
+        else hint = `Jawaban <b>${tempSelected[index]}</b> akan <b>dikunci</b> saat kamu pindah soal. Masih ragu? Centang <b>Ragu-ragu</b> di bawah dulu.`;
+        lockArea.innerHTML = `<div class="ragu-hint">${hint}</div>`;
       }
 
       perbaruiTombolNavigasi();
@@ -2581,6 +2582,21 @@
       const btnPrev = document.getElementById("btn-prev");
       const btnNext = document.getElementById("btn-next");
       btnPrev.disabled = (index === 0);
+
+      // Tombol Ragu-ragu di bar bawah (selalu terlihat tanpa scroll)
+      const raguBtn = document.getElementById("ragu-bar");
+      const chk = document.getElementById("chk-ragu");
+      if (isQuizSubmitted || sudahTerkunci(index)) {
+        raguBtn.classList.add("hidden");
+      } else {
+        const adaJawaban = !!tempSelected[index];
+        const isRagu = adaJawaban && !!raguFlags[index];
+        raguBtn.classList.remove("hidden");
+        raguBtn.classList.toggle("checked", isRagu);
+        raguBtn.classList.toggle("disabled", !adaJawaban);
+        chk.checked = isRagu;
+        chk.disabled = !adaJawaban;
+      }
 
       if (isQuizSubmitted) {
         btnNext.innerText = (index === listQuestions.length - 1) ? "Ke Kartu Hasil" : "Next";
