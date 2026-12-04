@@ -1198,7 +1198,7 @@
             <div>
               <div class="sub-icon-badge" style="background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);">⚔️</div>
               <div class="sub-title">Push Rank MTK</div>
-              <div class="sub-desc">Uji pemahamanmu di arena kuis &amp; raih gelar Mythical Immortal!</div>
+              <div class="sub-desc">Uji pemahamanmu di arena kuis &amp; raih gelar Immortal Geometri!</div>
             </div>
             <div class="sub-link-pill" style="color: var(--gold-text);">MASUK ARENA ➔</div>
           </button>
@@ -1329,7 +1329,7 @@
             <div id="player-tier-name" class="player-tier-title" style="color:#94a3b8;">UNRANKED</div>
             <div class="stars-row">
               <div id="player-stars-container" style="display:flex; gap:4px;"></div>
-              <span id="player-next-tier" class="next-tier-pill">Next: WARRIOR</span>
+              <span id="player-next-tier" class="next-tier-pill">Next: WARIOR</span>
             </div>
           </div>
         </div>
@@ -1417,7 +1417,7 @@
         </div>
 
         <div>
-          <div id="victory-tier-name" class="victory-tier-ribbon">MYTHICAL IMMORTAL</div>
+          <div id="victory-tier-name" class="victory-tier-ribbon">IMMORTAL GEOMETRI</div>
           <div id="victory-stars-row" class="victory-stars-row"></div>
         </div>
 
@@ -1713,7 +1713,7 @@
     }
 
     // =========================================================================
-    // 3. SISTEM TIER RANK (MYTHICAL IMMORTAL >= 90) & AUDIO ENGINE
+    // 3. SISTEM TIER RANK (IMMORTAL GEOMETRI >= 90) & AUDIO ENGINE
     // =========================================================================
     function calcStarsClient(nilai, minVal, maxVal, maxStars) {
       const span = Math.max(1, (maxVal - minVal + 1));
@@ -1734,21 +1734,31 @@
 
     function getTierInfoClient(nilai) {
       const n = Number(nilai) || 0;
-      if (n >= 90) return { level: 10, name: "MYTHICAL IMMORTAL", nextTier: "MAX TIER",        color: "#dc2626", logo: "./ranks/mythicalimmortal.png", stars: calcStarsClient(n, 90, 100, 5), maxStars: 5 };
-      if (n >= 85) return { level: 9,  name: "MYTHICAL GLORY",    nextTier: "MYTHICAL IMMORTAL", color: "#f43f5e", logo: "./ranks/mythicalglory.png",    stars: calcStarsClient(n, 85, 89, 5),  maxStars: 5 };
-      if (n >= 80) return { level: 8,  name: "MYTHICAL HONOR",    nextTier: "MYTHICAL GLORY",    color: "#a855f7", logo: "./ranks/mythicalhonor.png",    stars: calcStarsClient(n, 80, 84, 5),  maxStars: 5 };
-      if (n >= 75) return { level: 7,  name: "MYTHIC",            nextTier: "MYTHICAL HONOR",    color: "#7c3aed", logo: "./ranks/mythic.png",           stars: calcStarsClient(n, 75, 79, 5),  maxStars: 5 };
-      if (n >= 68) return { level: 6,  name: "LEGEND",            nextTier: "MYTHIC",            color: "#ec4899", logo: "./ranks/legend.png",           stars: calcStarsClient(n, 68, 74, 5),  maxStars: 5 };
-      if (n >= 60) return { level: 5,  name: "EPIC",              nextTier: "LEGEND",            color: "#3b82f6", logo: "./ranks/epic.png",             stars: calcStarsClient(n, 60, 67, 5),  maxStars: 5 };
-      if (n >= 50) return { level: 4,  name: "GRAND MASTER",      nextTier: "EPIC",              color: "#10b981", logo: "./ranks/grandmaster.png",      stars: calcStarsClient(n, 50, 59, 4),  maxStars: 4 };
-      if (n >= 35) return { level: 3,  name: "MASTER",            nextTier: "GRAND MASTER",      color: "#eab308", logo: "./ranks/master.png",           stars: calcStarsClient(n, 35, 49, 4),  maxStars: 4 };
-      if (n >= 20) return { level: 2,  name: "ELITE",             nextTier: "MASTER",            color: "#06b6d4", logo: "./ranks/elite.png",            stars: calcStarsClient(n, 20, 34, 3),  maxStars: 3 };
-      if (n > 0)   return { level: 1,  name: "WARRIOR",           nextTier: "ELITE",             color: "#78716c", logo: "./ranks/warior.png",           stars: calcStarsClient(n, 1, 19, 3),   maxStars: 3 };
-      return { level: 0, name: "UNRANKED", nextTier: "WARRIOR", color: "#64748b", logo: "", stars: 0, maxStars: 3 };
+      if (n >= 90) return { level: 10, name: "IMMORTAL GEOMETRI", nextTier: "MAX TIER",        color: "#c026d3", logo: "./ranks/immortalgeometri.png", stars: calcStarsClient(n, 90, 100, 5), maxStars: 5 };
+      if (n >= 85) return { level: 9,  name: "MYTHIC VOLUME",     nextTier: "IMMORTAL GEOMETRI", color: "#a855f7", logo: "./ranks/mythicvolume.png",    stars: calcStarsClient(n, 85, 89, 5),  maxStars: 5 };
+      if (n >= 80) return { level: 8,  name: "MYTHIC PRISMA",     nextTier: "MYTHIC VOLUME",     color: "#f43f5e", logo: "./ranks/mythicprisma.png",    stars: calcStarsClient(n, 80, 84, 5),  maxStars: 5 };
+      if (n >= 75) return { level: 7,  name: "MYTHIC",            nextTier: "MYTHIC PRISMA",     color: "#6366f1", logo: "./ranks/mythic.png",           stars: calcStarsClient(n, 75, 79, 5),  maxStars: 5 };
+      if (n >= 68) return { level: 6,  name: "LEGEND",            nextTier: "MYTHIC",            color: "#14b8a6", logo: "./ranks/legend.png",           stars: calcStarsClient(n, 68, 74, 5),  maxStars: 5 };
+      if (n >= 60) return { level: 5,  name: "EPIC",              nextTier: "LEGEND",            color: "#a855f7", logo: "./ranks/epic.png",             stars: calcStarsClient(n, 60, 67, 5),  maxStars: 5 };
+      if (n >= 50) return { level: 4,  name: "GRANDMASTER",       nextTier: "EPIC",              color: "#dc2626", logo: "./ranks/grandmaster.png",      stars: calcStarsClient(n, 50, 59, 4),  maxStars: 4 };
+      if (n >= 35) return { level: 3,  name: "MASTER",            nextTier: "GRANDMASTER",       color: "#eab308", logo: "./ranks/master.png",           stars: calcStarsClient(n, 35, 49, 4),  maxStars: 4 };
+      if (n >= 20) return { level: 2,  name: "ELITE",             nextTier: "MASTER",            color: "#3b82f6", logo: "./ranks/elite.png",            stars: calcStarsClient(n, 20, 34, 3),  maxStars: 3 };
+      if (n > 0)   return { level: 1,  name: "WARIOR",            nextTier: "ELITE",             color: "#d97706", logo: "./ranks/warior.png",           stars: calcStarsClient(n, 1, 19, 3),   maxStars: 3 };
+      return { level: 0, name: "UNRANKED", nextTier: "WARIOR", color: "#64748b", logo: "", stars: 0, maxStars: 3 };
     }
 
+    // Nama rank lama (sudah tersimpan di leaderboard) dipetakan ke nama baru
+    const LEGACY_TIER_NAMES = {
+      "WARRIOR": "WARIOR",
+      "GRAND MASTER": "GRANDMASTER",
+      "MYTHICAL HONOR": "MYTHIC PRISMA",
+      "MYTHICAL GLORY": "MYTHIC VOLUME",
+      "MYTHICAL IMMORTAL": "IMMORTAL GEOMETRI"
+    };
+
     function getTierByNameClient(name) {
-      const target = (name || "").toUpperCase();
+      const raw = (name || "").toUpperCase().trim();
+      const target = LEGACY_TIER_NAMES[raw] || raw;
       const samples = [100, 87, 82, 77, 70, 63, 55, 40, 25, 10, 0];
       for (const s of samples) {
         const t = getTierInfoClient(s);
@@ -1756,6 +1766,20 @@
       }
       return getTierInfoClient(0);
     }
+
+    // Muat semua badge rank di latar belakang saat aplikasi dibuka,
+    // supaya badge langsung tampil saat Rank Up / leaderboard.
+    const RANK_BADGE_CACHE = [];
+    function preloadRankBadges() {
+      [100, 87, 82, 77, 70, 63, 55, 40, 25, 10].forEach((s) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = getTierInfoClient(s).logo;
+        RANK_BADGE_CACHE.push(img);
+      });
+    }
+    if (document.readyState === "complete") setTimeout(preloadRankBadges, 300);
+    else window.addEventListener("load", () => setTimeout(preloadRankBadges, 300));
 
     function buildStarsHtml(activeStars, maxStars, extraClass = "star-icon") {
       let html = "";
