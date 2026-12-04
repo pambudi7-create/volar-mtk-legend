@@ -814,23 +814,33 @@
     #btn-next { line-height: 1.2; }
     .ragu-hint { margin-top: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 
-    .undo-lock-bar {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 150;
-      width: calc(100% - 32px); max-width: 460px; box-sizing: border-box;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px 14px 16px; border-radius: 14px; overflow: hidden;
-      background: #0f172a; color: #f8fafc; border: 1px solid rgba(16, 185, 129, 0.6);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); font-size: 13.5px; font-weight: 700;
+    .kunci-popup-overlay {
+      position: fixed; inset: 0; z-index: 300; background: rgba(2, 6, 23, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .undo-lock-btn {
-      flex-shrink: 0; padding: 8px 14px; border-radius: 10px; border: 1.5px solid #fbbf24;
-      background: transparent; color: #fbbf24; font-weight: 900; font-size: 13px; cursor: pointer;
+    .kunci-popup-card {
+      width: 100%; max-width: 380px; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 20px 18px 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
     }
-    .undo-lock-progress {
-      position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #10b981;
-      transform-origin: left center;
+    .kunci-popup-no { font-size: 12px; font-weight: 900; letter-spacing: 0.6px; color: var(--gold-text); text-transform: uppercase; }
+    .kunci-popup-answer { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .kunci-popup-answer b {
+      display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+      border-radius: 50%; background: var(--gold); color: #0f172a; margin-left: 4px;
     }
-    @keyframes undoCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    .kunci-popup-btn {
+      width: 100%; padding: 13px 14px; border-radius: 14px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px; align-items: center;
+    }
+    .kunci-popup-btn .kp-title { font-size: 15.5px; font-weight: 900; }
+    .kunci-popup-btn .kp-sub { font-size: 11.5px; font-weight: 600; opacity: 0.9; }
+    .kp-lock { border: none; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; }
+    .kp-ragu { border: 2px solid #f97316; background: rgba(249, 115, 22, 0.14); color: #f97316; }
+    .kunci-popup-back {
+      background: none; border: none; color: var(--muted); font-size: 12.5px; font-weight: 700;
+      padding: 6px; cursor: pointer; text-decoration: underline;
+    }
 
     .review-counts { display: flex; gap: 8px; margin-bottom: 14px; }
     .review-counts .rc { flex: 1; padding: 10px 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; }
@@ -1654,19 +1664,24 @@
   <!-- BOTTOM BAR NAVIGASI SOAL -->
   <div id="bottom-bar" class="bottom-bar hidden">
     <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevSoal()">Prev</button>
-    <label id="ragu-bar" class="ragu-toggle disabled" title="Centang jika masih ragu; jawaban tidak dikirim">
-      <input type="checkbox" id="chk-ragu" disabled onchange="toggleRagu(this.checked)" />
-      <span class="ragu-box"></span>
-      <span>Ragu-ragu</span>
-    </label>
     <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSoal()">Next</button>
   </div>
 
-  <!-- BAR "BATALKAN" 3 DETIK SETELAH JAWABAN DIKUNCI -->
-  <div id="undo-lock-bar" class="undo-lock-bar hidden" role="status" aria-live="polite">
-    <span id="undo-lock-text">🔒 Jawaban dikunci</span>
-    <button type="button" class="undo-lock-btn" onclick="batalkanKunci()">Batalkan</button>
-    <div id="undo-lock-progress" class="undo-lock-progress"></div>
+  <!-- POP UP SAAT PINDAH SOAL: KUNCI JAWABAN ATAU RAGU-RAGU -->
+  <div id="kunci-popup" class="kunci-popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kunci-popup-no">
+    <div class="kunci-popup-card">
+      <div id="kunci-popup-no" class="kunci-popup-no">Soal no. 1</div>
+      <div class="kunci-popup-answer">Jawabanmu: <b id="kunci-popup-jawaban">A</b></div>
+      <button type="button" class="kunci-popup-btn kp-lock" onclick="pilihKunciDariPopup()">
+        <span class="kp-title">🔒 Kunci Jawaban</span>
+        <span class="kp-sub">Dikirim ke server dan tidak bisa diubah lagi</span>
+      </button>
+      <button type="button" class="kunci-popup-btn kp-ragu" onclick="pilihRaguDariPopup()">
+        <span class="kp-title">Ragu-ragu</span>
+        <span class="kp-sub">Belum dikirim, bisa dikunci nanti</span>
+      </button>
+      <button type="button" class="kunci-popup-back" onclick="tutupPopupKunci()">← Kembali ke soal (ganti jawaban)</button>
+    </div>
   </div>
 
   <script>
@@ -2326,10 +2341,8 @@
           lockedAnswers = new Array(listQuestions.length).fill(null);
           tempSelected = new Array(listQuestions.length).fill(null);
           raguFlags = new Array(listQuestions.length).fill(false);
-          if (pendingLock) clearTimeout(pendingLock.timer);
-          pendingLock = null;
           isFromSummary = false;
-          sembunyikanBarBatalkan();
+          tutupPopupKunci();
           isQuizSubmitted = false;
           lastKnownTierLevel = -1;
 
@@ -2489,33 +2502,29 @@
     }
 
     // -------------------------------------------------------------------------
-    // ALUR JAWABAN GAYA ANBK: pilih opsi -> (opsional) centang Ragu-ragu ->
-    // jawaban dikunci otomatis saat siswa PINDAH soal (Next/Prev/nomor),
-    // dengan jeda 5 detik "Batalkan" sebelum dikirim ke server.
+    // ALUR JAWABAN GAYA ANBK: siswa memilih opsi, lalu saat PINDAH soal
+    // (Next/Prev/nomor/Selesai) muncul pop up dua pilihan:
+    //   - Kunci Jawaban: langsung dikirim ke server (live leaderboard), tidak bisa diubah
+    //   - Ragu-ragu    : tidak dikirim, nomor ditandai oranye
     // Hanya jawaban terkunci yang dikirim, sehingga rank tidak bisa diintip.
     // -------------------------------------------------------------------------
-    const JEDA_BATALKAN_MS = 5000;
     let raguFlags = [];
-    let pendingLock = null;      // { index, huruf, timer, fromSummary }
+    let aksiSetelahPopup = null; // navigasi yang dijalankan setelah siswa memilih di pop up
     let isFromSummary = false;   // soal dibuka dari layar ringkasan akhir
     let syncSeq = 0;
     let lastSyncPromise = Promise.resolve();
 
     function sudahTerkunci(i) { return lockedAnswers[i] !== null && lockedAnswers[i] !== undefined; }
-    function sedangMenungguKunci(i) { return !!pendingLock && pendingLock.index === i; }
 
     // Status satu nomor: "locked" | "ragu" | "picked" | "empty"
     function statusSoal(i) {
-      if (sudahTerkunci(i) || sedangMenungguKunci(i)) return "locked";
+      if (sudahTerkunci(i)) return "locked";
       if (tempSelected[i] && raguFlags[i]) return "ragu";
       if (tempSelected[i]) return "picked";
       return "empty";
     }
 
     function renderSoal(index) {
-      // Membuka soal yang sedang dalam jeda Batalkan berarti jawabannya sudah final.
-      if (sedangMenungguKunci(index)) komitKunciTertunda();
-
       currentIndex = index;
       const q = listQuestions[index];
       const isLocked = isQuizSubmitted || sudahTerkunci(index);
@@ -2591,8 +2600,8 @@
         const adaJawaban = !!tempSelected[index];
         let hint;
         if (!adaJawaban) hint = "Ketuk salah satu opsi untuk memilih jawaban.";
-        else if (isRagu) hint = "🟠 Jawaban <b>tidak dikirim</b> selama <b>Ragu-ragu</b> dicentang. Hapus centang (tombol di bawah) untuk mengunci.";
-        else hint = `Jawaban <b>${tempSelected[index]}</b> akan <b>dikunci</b> saat kamu pindah soal. Masih ragu? Centang <b>Ragu-ragu</b> di bawah dulu.`;
+        else if (isRagu) hint = "🟠 Jawaban ini masih <b>Ragu-ragu</b> dan <b>belum dikirim</b>. Saat pindah soal, pilih <b>Kunci Jawaban</b> untuk mengirimnya.";
+        else hint = `Saat pindah soal, kamu akan diminta memilih: <b>🔒 Kunci Jawaban</b> (dikirim) atau <b>Ragu-ragu</b> (belum dikirim).`;
         lockArea.innerHTML = `<div class="ragu-hint">${hint}</div>`;
       }
 
@@ -2607,30 +2616,14 @@
       const btnNext = document.getElementById("btn-next");
       btnPrev.disabled = (index === 0);
 
-      // Tombol Ragu-ragu di bar bawah (selalu terlihat tanpa scroll)
-      const raguBtn = document.getElementById("ragu-bar");
-      const chk = document.getElementById("chk-ragu");
-      if (isQuizSubmitted || sudahTerkunci(index)) {
-        raguBtn.classList.add("hidden");
-      } else {
-        const adaJawaban = !!tempSelected[index];
-        const isRagu = adaJawaban && !!raguFlags[index];
-        raguBtn.classList.remove("hidden");
-        raguBtn.classList.toggle("checked", isRagu);
-        raguBtn.classList.toggle("disabled", !adaJawaban);
-        chk.checked = isRagu;
-        chk.disabled = !adaJawaban;
-      }
-
       if (isQuizSubmitted) {
         btnNext.innerText = (index === listQuestions.length - 1) ? "Ke Kartu Hasil" : "Next";
         btnNext.className = (index === listQuestions.length - 1) ? "btn btn-success" : "btn btn-primary";
         return;
       }
       if (isFromSummary) {
-        const akanKunci = !sudahTerkunci(index) && tempSelected[index] && !raguFlags[index];
-        btnNext.innerText = akanKunci ? "🔒 Kunci & kembali ke ringkasan" : "Kembali ke ringkasan";
-        btnNext.className = akanKunci ? "btn btn-success" : "btn btn-gold";
+        btnNext.innerText = "Kembali ke ringkasan";
+        btnNext.className = "btn btn-gold";
         return;
       }
       if (index === listQuestions.length - 1) {
@@ -2644,76 +2637,49 @@
 
     function pilihOpsiSementara(huruf) {
       if (isQuizSubmitted || sudahTerkunci(currentIndex)) return;
-      // Siswa sudah mulai mengerjakan soal lain: jawaban yang menunggu langsung dikirim.
-      if (pendingLock && pendingLock.index !== currentIndex) komitKunciTertunda();
       tempSelected[currentIndex] = huruf;
       renderSoal(currentIndex);
     }
 
-    function toggleRagu(checked) {
-      if (isQuizSubmitted || sudahTerkunci(currentIndex) || !tempSelected[currentIndex]) return;
-      raguFlags[currentIndex] = !!checked;
-      renderSoal(currentIndex);
-    }
-
     // Dipanggil setiap kali siswa meninggalkan soal (Next, Prev, nomor, Selesai).
-    function tinggalkanSoalSaatIni() {
-      if (isQuizSubmitted) return;
+    // Bila soal punya jawaban yang belum dikunci, tampilkan pop up Kunci / Ragu-ragu dulu.
+    function tinggalkanLaluLanjut(aksi) {
       const i = currentIndex;
-      if (sudahTerkunci(i) || sedangMenungguKunci(i)) return;
-      if (tempSelected[i] && !raguFlags[i]) mulaiKunciTertunda(i);
+      if (isQuizSubmitted || sudahTerkunci(i) || !tempSelected[i]) { aksi(); return; }
+      aksiSetelahPopup = aksi;
+      document.getElementById("kunci-popup-no").innerText = `Soal no. ${i + 1}`;
+      document.getElementById("kunci-popup-jawaban").innerText = tempSelected[i];
+      document.getElementById("kunci-popup").classList.remove("hidden");
     }
 
-    function mulaiKunciTertunda(i) {
-      if (pendingLock) komitKunciTertunda();
-      pendingLock = {
-        index: i,
-        huruf: tempSelected[i],
-        fromSummary: isFromSummary,
-        timer: setTimeout(komitKunciTertunda, JEDA_BATALKAN_MS)
-      };
+    function tutupPopupKunci() {
+      document.getElementById("kunci-popup").classList.add("hidden");
+      aksiSetelahPopup = null;
+    }
+
+    function pilihKunciDariPopup() {
+      const aksi = aksiSetelahPopup;
+      tutupPopupKunci();
+      kunciSoal(currentIndex);
+      if (aksi) aksi();
+    }
+
+    function pilihRaguDariPopup() {
+      const aksi = aksiSetelahPopup;
+      tutupPopupKunci();
+      if (tempSelected[currentIndex]) raguFlags[currentIndex] = true;
+      if (aksi) aksi();
+    }
+
+    // Jawaban final: masuk hitungan skor & langsung dikirim ke server (live leaderboard).
+    function kunciSoal(i) {
+      if (isQuizSubmitted || sudahTerkunci(i) || !tempSelected[i]) return;
+      lockedAnswers[i] = tempSelected[i];
+      raguFlags[i] = false;
       playLockClickSound();
-      const bar = document.getElementById("undo-lock-bar");
-      document.getElementById("undo-lock-text").innerHTML = `🔒 Jawaban no. ${i + 1} (${pendingLock.huruf}) dikunci`;
-      const prog = document.getElementById("undo-lock-progress");
-      prog.style.animation = "none";
-      void prog.offsetWidth;
-      prog.style.animation = `undoCountdown ${JEDA_BATALKAN_MS}ms linear forwards`;
-      bar.classList.remove("hidden");
-    }
-
-    function sembunyikanBarBatalkan() {
-      document.getElementById("undo-lock-bar").classList.add("hidden");
-    }
-
-    // Jawaban benar-benar final: masuk hitungan skor & dikirim ke server (live leaderboard).
-    function komitKunciTertunda(opts) {
-      if (!pendingLock) return;
-      const p = pendingLock;
-      pendingLock = null;
-      clearTimeout(p.timer);
-      sembunyikanBarBatalkan();
-      if (isQuizSubmitted || sudahTerkunci(p.index)) return;
-
-      lockedAnswers[p.index] = p.huruf;
-      raguFlags[p.index] = false;
       perbaruiKartuBadgeSiswa(true);
       updateNavGridStatus();
-      if (!document.getElementById("screen-review").classList.contains("hidden")) bukaHalamanReview(true);
-      if (!(opts && opts.tanpaSync)) kirimProgresLive();
-    }
-
-    function batalkanKunci() {
-      if (!pendingLock) return;
-      const p = pendingLock;
-      pendingLock = null;
-      clearTimeout(p.timer);
-      sembunyikanBarBatalkan();
-      // Kembali ke soal tadi; pilihan tetap tertanda dan tidak ada yang dikirim.
-      isFromSummary = p.fromSummary;
-      tampilkanLayarUjian();
-      renderSoal(p.index);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      kirimProgresLive();
     }
 
     function kirimProgresLive() {
@@ -2774,10 +2740,11 @@
 
     function pindahKeSoal(i) {
       if (i === currentIndex && !isFromSummary) return;
-      tinggalkanSoalSaatIni();
-      isFromSummary = false;
-      renderSoal(i);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      tinggalkanLaluLanjut(() => {
+        isFromSummary = false;
+        renderSoal(i);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     }
 
     function toggleGrid() { document.getElementById("grid-container").classList.toggle("hidden"); }
@@ -2790,9 +2757,10 @@
         return;
       }
       if (isFromSummary || currentIndex === listQuestions.length - 1) {
-        tinggalkanSoalSaatIni();
-        isFromSummary = false;
-        bukaHalamanReview();
+        tinggalkanLaluLanjut(() => {
+          isFromSummary = false;
+          bukaHalamanReview();
+        });
         return;
       }
       pindahKeSoal(currentIndex + 1);
@@ -2807,7 +2775,7 @@
         const st = statusSoal(i);
         if (st === "locked") terkunci.push(i);
         else if (st === "ragu") ragu.push(i);
-        else kosong.push(i); // "picked" tidak mungkin terjadi di sini (sudah dikunci saat pindah)
+        else kosong.push(i); // "picked" tidak terjadi di sini (pop up selalu muncul saat pindah)
       });
 
       document.getElementById("review-counts").innerHTML = `
@@ -2823,7 +2791,7 @@
         raguBox.classList.remove("hidden");
         raguBox.innerHTML = `
           <div class="review-sec-title" style="color:var(--gold-text);">⚠️ Masih ragu-ragu (belum dikirim)</div>
-          <div class="review-sec-desc">Ketuk nomornya, hapus centang <b>Ragu-ragu</b>, lalu tekan <b>Kunci &amp; kembali ke ringkasan</b>.</div>
+          <div class="review-sec-desc">Ketuk nomornya, tekan <b>Kembali ke ringkasan</b>, lalu pilih <b>🔒 Kunci Jawaban</b>.</div>
           <div class="chip-row">${tombol(ragu, "chip-ragu")}</div>`;
       } else {
         raguBox.classList.add("hidden");
@@ -2876,7 +2844,7 @@
 
     function konfirmasiKeluarKuis() {
       if (confirm("Keluar dari kuis dan kembali ke beranda?")) {
-        komitKunciTertunda();
+        tutupPopupKunci();
         kembaliKeBeranda();
       }
     }
@@ -2885,18 +2853,15 @@
     // 6. KIRIM JAWABAN FINAL & BATTLE RESULT CARD
     // =========================================================================
     async function konfirmasiKirimFinal() {
-      if (raguFlags.some((r, i) => r && tempSelected[i] && !sudahTerkunci(i) && !sedangMenungguKunci(i))) {
+      if (raguFlags.some((r, i) => r && tempSelected[i] && !sudahTerkunci(i))) {
         bukaHalamanReview();
         return;
       }
-      const belum = listQuestions.map((_, i) => i).filter(i => !sudahTerkunci(i) && !sedangMenungguKunci(i));
+      const belum = listQuestions.map((_, i) => i).filter(i => !sudahTerkunci(i));
       const pesan = belum.length > 0
         ? `PERHATIAN: Soal no. ${belum.map(i => i + 1).join(", ")} BELUM DIKERJAKAN (dianggap salah).\n\nTetap selesai dan kirim hasil akhir sekarang?`
         : "Yakin ingin menyelesaikan kuis dan melihat hasil akhir?";
       if (!confirm(pesan)) return;
-
-      // Jawaban yang masih dalam jeda Batalkan langsung difinalkan (ikut terkirim di status FINAL).
-      komitKunciTertunda({ tanpaSync: true });
 
       const btn = document.getElementById("btn-submit-final");
       btn.disabled = true;
