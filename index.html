@@ -1767,6 +1767,20 @@
       return getTierInfoClient(0);
     }
 
+    // Muat semua badge rank di latar belakang saat aplikasi dibuka,
+    // supaya badge langsung tampil saat Rank Up / leaderboard.
+    const RANK_BADGE_CACHE = [];
+    function preloadRankBadges() {
+      [100, 87, 82, 77, 70, 63, 55, 40, 25, 10].forEach((s) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = getTierInfoClient(s).logo;
+        RANK_BADGE_CACHE.push(img);
+      });
+    }
+    if (document.readyState === "complete") setTimeout(preloadRankBadges, 300);
+    else window.addEventListener("load", () => setTimeout(preloadRankBadges, 300));
+
     function buildStarsHtml(activeStars, maxStars, extraClass = "star-icon") {
       let html = "";
       for (let s = 1; s <= maxStars; s++) {
