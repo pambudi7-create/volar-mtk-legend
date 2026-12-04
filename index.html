@@ -1734,9 +1734,9 @@
 
     function getTierInfoClient(nilai) {
       const n = Number(nilai) || 0;
-      if (n >= 90) return { level: 10, name: "IMMORTAL GEOMETRI", nextTier: "MAX TIER",        color: "#c026d3", logo: "./ranks/mythicalimmortal.png", stars: calcStarsClient(n, 90, 100, 5), maxStars: 5 };
-      if (n >= 85) return { level: 9,  name: "MYTHIC VOLUME",     nextTier: "IMMORTAL GEOMETRI", color: "#a855f7", logo: "./ranks/mythicalglory.png",    stars: calcStarsClient(n, 85, 89, 5),  maxStars: 5 };
-      if (n >= 80) return { level: 8,  name: "MYTHIC PRISMA",     nextTier: "MYTHIC VOLUME",     color: "#f43f5e", logo: "./ranks/mythicalhonor.png",    stars: calcStarsClient(n, 80, 84, 5),  maxStars: 5 };
+      if (n >= 90) return { level: 10, name: "IMMORTAL GEOMETRI", nextTier: "MAX TIER",        color: "#c026d3", logo: "./ranks/immortalgeometri.png", stars: calcStarsClient(n, 90, 100, 5), maxStars: 5 };
+      if (n >= 85) return { level: 9,  name: "MYTHIC VOLUME",     nextTier: "IMMORTAL GEOMETRI", color: "#a855f7", logo: "./ranks/mythicvolume.png",    stars: calcStarsClient(n, 85, 89, 5),  maxStars: 5 };
+      if (n >= 80) return { level: 8,  name: "MYTHIC PRISMA",     nextTier: "MYTHIC VOLUME",     color: "#f43f5e", logo: "./ranks/mythicprisma.png",    stars: calcStarsClient(n, 80, 84, 5),  maxStars: 5 };
       if (n >= 75) return { level: 7,  name: "MYTHIC",            nextTier: "MYTHIC PRISMA",     color: "#6366f1", logo: "./ranks/mythic.png",           stars: calcStarsClient(n, 75, 79, 5),  maxStars: 5 };
       if (n >= 68) return { level: 6,  name: "LEGEND",            nextTier: "MYTHIC",            color: "#14b8a6", logo: "./ranks/legend.png",           stars: calcStarsClient(n, 68, 74, 5),  maxStars: 5 };
       if (n >= 60) return { level: 5,  name: "EPIC",              nextTier: "LEGEND",            color: "#a855f7", logo: "./ranks/epic.png",             stars: calcStarsClient(n, 60, 67, 5),  maxStars: 5 };
