@@ -1,8 +1,18 @@
-const CACHE_NAME = "volar-mtk-legend-v2.7";
+const CACHE_NAME = "volar-mtk-legend-v2.9";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./ranks/warior.png",
+  "./ranks/elite.png",
+  "./ranks/master.png",
+  "./ranks/grandmaster.png",
+  "./ranks/epic.png",
+  "./ranks/legend.png",
+  "./ranks/mythic.png",
+  "./ranks/mythicprisma.png",
+  "./ranks/mythicvolume.png",
+  "./ranks/immortalgeometri.png"
 ];
 
 self.addEventListener("install", (event) => {
