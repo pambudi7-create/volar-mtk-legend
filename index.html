@@ -1245,7 +1245,7 @@
             <div class="quest-step-num">2</div>
             <div>
               <div style="font-weight:800; color:var(--text); margin-bottom:2px;">Scan Marker &amp; Amati dari Segala Sisi</div>
-              <div style="color:var(--muted); line-height:1.4;">Masuk ke menu <b>Eksplorasi AR 3D</b>, arahkan kamera ke Marker 1–4, lalu gunakan tombol <b>Taruh di Meja (360°)</b> bila ingin memperbesar atau melihat bangun ruang dari samping.</div>
+              <div style="color:var(--muted); line-height:1.4;">Masuk ke menu <b>Eksplorasi AR 3D</b>, arahkan kamera ke Marker 1–4, lalu gunakan tombol <b>Lihat di Studio 3D / Meja</b> bila ingin memperbesar atau melihat bangun ruang dari samping.</div>
             </div>
           </div>
           <div class="quest-step-row">
@@ -1510,7 +1510,7 @@
           <p id="ar-info-desc">Letakkan LKPD mendatar di tempat terang dan posisikan marker di tengah layar. Arahkan HP miring 35°–60°, atau tekan tombol di bawah untuk melihat dari samping 360° di atas meja.</p>
         </div>
         <button type="button" id="btn-open-table-ar" class="btn-table-mode-ar" onclick="bukaModeMejaDariAR()">
-          📐 Taruh di Meja (Lihat Samping 360°)
+          📐 Lihat di Studio 3D / Meja
         </button>
       </div>
     </div>
@@ -1979,7 +1979,7 @@
 
       const btnTable = document.getElementById("btn-open-table-ar");
       btnTable.classList.remove("highlight-gold");
-      btnTable.textContent = "📐 Taruh di Meja (Lihat Samping 360°)";
+      btnTable.textContent = "📐 Lihat di Studio 3D / Meja";
 
       const container = document.getElementById("ar-container");
       markerUserScale = 1;
@@ -2082,7 +2082,7 @@
           document.getElementById("ar-info-desc").textContent = SCAFFOLDING_MARKER[i].pertanyaan;
 
           btnTable.classList.add("highlight-gold");
-          btnTable.textContent = `📐 Taruh Marker ${i + 1} di Meja (Lihat Samping 360°)`;
+          btnTable.textContent = "📐 Lihat di Studio 3D / Meja";
         });
         el.addEventListener("targetLost", () => {
           document.getElementById("ar-status-badge").textContent = "Mencari Marker LKPD...";
