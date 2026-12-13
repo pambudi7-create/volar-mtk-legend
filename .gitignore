@@ -1,0 +1,7 @@
+# Jangan pernah commit kunci penandatanganan APK / rahasia
+*.keystore
+*.jks
+signing-key-info.txt
+.env
+.env.*
+.vercel
